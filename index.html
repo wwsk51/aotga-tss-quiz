@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4338ca">
+<title>AOTGA · TSS Quiz — ลากแยกให้ถูก!</title>
+<meta name="claude:search" content="AOTGA TSS Quiz เกมควิซลากวางสำหรับพนักงานบริการ/ทำความสะอาดในท่าอากาศยาน โดย HR Compliance & Employee Relations ฝึกระเบียบปฏิบัติงาน 3 รอบ: ลากแยกถูก/ผิด จัดหมวดหมู่ จับคู่สถานการณ์ คำตอบอยู่ในถุงขยะการ์ตูน มีการตกแต่งตามเทศกาลประจำเดือน เช่น คริสต์มาสในเดือนธันวาคม เล่นบนมือถือ">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* design: playful quiz, indigo→violet, big tactile cards, mobile-first single column ≤560px */
+:root{--ink:#1c2b45;--muted:#5f6b7a;--line:#dbe4ee;--bg:#eaf3fa;--card:#fff;--brand:#1D428A;--brand2:#236192;--sky:#4EC3E0;
+--ok:#1f9a9c;--okbg:#dcf3f3;--bad:#D92526;--badbg:#fde3e3;--accent:#FEC909;--amber:#f59e0b;--radius:20px;--shadow:0 14px 34px -16px rgba(30,27,75,.4);
+font-family:'IBM Plex Sans Thai',system-ui,-apple-system,sans-serif;color:var(--ink)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);min-height:100vh;overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{position:relative;z-index:1}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.fx{position:absolute;top:0;will-change:transform;animation-timing-function:linear;animation-iteration-count:infinite;user-select:none}
+.fx-fall{animation-name:fxFall}.fx-rise{animation-name:fxRise}.fx-drift{animation-name:fxDrift}
+@keyframes fxFall{from{transform:translate(0,-10vh) rotate(0)}50%{transform:translate(22px,50vh) rotate(180deg)}to{transform:translate(-12px,110vh) rotate(360deg)}}
+@keyframes fxRise{from{transform:translate(0,110vh) scale(.85)}to{transform:translate(14px,-12vh) scale(1)}}
+@keyframes fxDrift{from{transform:translate(-12vw,18vh) rotate(-8deg)}50%{transform:translate(50vw,34vh) rotate(8deg)}to{transform:translate(112vw,20vh) rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){#fx{display:none}}
+#app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:1rem 1.4rem;border-radius:16px;font-weight:700;transition:transform .08s,box-shadow .2s;font-size:1.05rem}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 10px 22px -8px rgba(67,56,202,.7)}
+.btn-light{background:#fff;color:var(--brand);border:1px solid var(--line)}
+.btn-block{width:100%}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.7rem 1.1rem;border-radius:12px;z-index:60;font-size:.92rem;box-shadow:var(--shadow)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+</style>
+</head>
+<body>
+<div id="fx" aria-hidden="true"></div>
+<div id="app"></div>
+<canvas id="confetti" class="hidden"></canvas>
+
+<!-- ================= START ================= -->
+<style>
+.start{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center}
+.badge{display:inline-block;align-self:center;background:#d7eef8;color:var(--brand);font-weight:700;font-size:.8rem;letter-spacing:.04em;padding:.4rem .9rem;border-radius:99px}
+.start h1{font-size:2.1rem;line-height:1.2}
+.start .lead{color:var(--muted);font-size:1.05rem;line-height:1.6}
+.how{display:grid;gap:10px;text-align:left;margin:4px 0}
+.how div{background:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 2px 0 var(--line)}
+.how .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:1.4rem;flex:none;background:#e1f1fa}
+.how b{display:block;font-size:.98rem}.how small{color:var(--muted);font-size:.84rem}
+.hero-emoji{font-size:3.4rem}
+.best{color:var(--muted);font-size:.9rem}
+.owner{color:var(--muted);font-size:.78rem;opacity:.8}
+.greet{align-self:center;background:#fff;border:1.5px solid var(--line);color:var(--brand);font-weight:700;font-size:.92rem;padding:.45rem .9rem;border-radius:99px;box-shadow:0 3px 0 var(--line)}
+</style>
+<template id="tpl-start">
+<section class="start">
+  <span class="badge">AOTGA · TSS Quiz</span>
+  <div class="hero-emoji"><span data-festicon></span> 🧹</div>
+  <h1>ลากแยกให้ถูก!</h1>
+  <div class="greet hidden" data-greet></div>
+  <div class="how">
+    <div><span class="ic">↔️</span><div><b>แยกถูก–ผิด</b><small>ลากการ์ดไปซ้ายหรือขวา</small></div></div>
+    <div><span class="ic">🗂️</span><div><b>จัดหมวดหมู่</b><small>ลากขึ้นใส่กล่องให้ตรงประเภท</small></div></div>
+    <div><span class="ic">🔗</span><div><b>จับคู่สถานการณ์</b><small>ลากไปวางกับสิ่งที่ควรทำ</small></div></div>
+  </div>
+  <button class="btn btn-primary btn-block" id="startBtn">เริ่มเล่น 🚀</button>
+  <p class="best" id="bestLine"></p>
+  <p class="owner">โดย HR Compliance &amp; Employee Relations</p>
+</section>
+</template>
+
+<!-- ================= GAME SHELL ================= -->
+<style>
+.ghead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ghead .rk{font-weight:700;font-size:.95rem;white-space:nowrap}
+.pbar{flex:1;height:10px;background:#dcdef1;border-radius:99px;overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--sky));border-radius:99px;transition:width .35s}
+.score{font-weight:700;color:var(--brand);white-space:nowrap}
+.gquit{width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid var(--line);color:var(--muted);font-weight:700;flex:none}
+.qtitle{font-size:.82rem;color:var(--brand);font-weight:700;letter-spacing:.03em}
+.qinstr{font-size:1.12rem;font-weight:600;line-height:1.5;margin:4px 0 14px}
+.stage{flex:1;display:flex;flex-direction:column;min-height:0}
+.dragging{position:fixed!important;z-index:40;pointer-events:none;box-shadow:0 22px 44px -12px rgba(17,24,63,.5);cursor:grabbing}
+.pop{animation:pop .3s ease}@keyframes pop{from{transform:scale(.6);opacity:0}}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.float-pts{position:fixed;z-index:55;font-weight:800;font-size:1.8rem;color:var(--ok);pointer-events:none;animation:fly 1s ease forwards}
+@keyframes fly{to{opacity:0;transform:translateY(-70px)}}
+</style>
+<template id="tpl-game">
+<div class="ghead">
+  <span class="rk" id="roundNum"></span>
+  <div class="pbar"><i id="pbar"></i></div>
+  <span class="score">⭐<span id="score">0</span></span>
+  <button class="gquit" id="quit">✕</button>
+</div>
+<div class="qtitle" id="qtitle"></div>
+<div class="qinstr" id="qinstr"></div>
+<div class="stage" id="stage"></div>
+</template>
+
+<!-- ================= RESULT ================= -->
+<style>
+.result{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px}
+.result .big{font-size:3.2rem}
+.result h2{font-size:1.7rem}
+.stars{font-size:2rem;letter-spacing:4px}
+.rstat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0}
+.rstat div{background:#fff;border-radius:16px;padding:14px 8px;box-shadow:0 2px 0 var(--line)}
+.rstat b{display:block;font-size:1.5rem}.rstat small{color:var(--muted);font-size:.78rem}
+.msg{color:var(--muted);line-height:1.6}
+</style>
+<template id="tpl-result">
+<section class="result">
+  <div class="big" id="rEmoji">🎉</div>
+  <h2 id="rTitle"></h2>
+  <div class="stars" id="rStars"></div>
+  <div class="rstat">
+    <div><b id="rScore">0</b><small>คะแนน</small></div>
+    <div><b id="rAcc">0%</b><small>ความแม่นยำ</small></div>
+    <div><b id="rBest">0</b><small>คะแนนสูงสุด</small></div>
+  </div>
+  <p class="msg" id="rMsg"></p>
+  <button class="btn btn-primary btn-block" id="againBtn">เล่นอีกครั้ง 🔁</button>
+  <button class="btn btn-light btn-block" id="homeBtn">กลับหน้าแรก</button>
+</section>
+</template>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+/* ===================================================================
+   ⚙️  ตั้งค่า BACKEND — วางค่าจาก Firebase Console ที่นี่ (ดูวิธีใน README)
+   ถ้าเว้นว่าง ระบบจะทำงานโหมดทดสอบ (เก็บคะแนนเฉพาะเครื่องนี้)
+=================================================================== */
+const APP_CONFIG = {
+  firebase: {
+    apiKey: "",
+    authDomain: "",
+    projectId: "",
+    appId: ""
+  },
+  fiscalStartMonth: 10,   // AOTGA ปีงบประมาณเริ่มเดือนตุลาคม
+  battleQuestions: 6,     // จำนวนข้อในการท้าดวล
+  battleWinBonus: 150, battleLoseBonus: 50, battleDrawBonus: 80,
+  idPattern: /^\d{4,8}$/  // รูปแบบรหัสพนักงาน (ตัวเลข 4–8 หลัก)
+};
+</script>
+
+<style>
+.scr{flex:1;display:flex;flex-direction:column;gap:14px}
+.scr-h1{font-size:1.7rem;text-align:center}
+.muted2{color:var(--muted);font-size:.92rem;line-height:1.5}
+.alert{background:var(--badbg);color:var(--bad);border-radius:12px;padding:.7rem .9rem;font-size:.9rem;font-weight:600}
+.fld{display:block}
+.fld>span{display:block;font-size:.85rem;color:var(--muted);margin-bottom:5px}
+.fld input,.fld-row input{width:100%;padding:.9rem 1rem;border:2px solid var(--line);border-radius:14px;font-size:1.05rem;background:#fff}
+.fld input:focus,.fld-row input:focus{outline:none;border-color:var(--brand)}
+.fld-row{display:flex;gap:8px}.fld-row input{flex:1}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hi{color:var(--muted);font-size:.85rem}.hname{font-weight:700;font-size:1.05rem}
+.btn-x{background:#fff;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:.4rem .7rem;font-weight:600;font-size:.85rem}
+.wk-card{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-radius:18px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow)}
+.wk-l{font-size:.82rem;opacity:.9}.wk-v{font-size:1.9rem;font-weight:800}
+.wk-rank{font-weight:700;background:rgba(255,255,255,.18);padding:.3rem .7rem;border-radius:99px;font-size:.85rem}
+.testbanner{background:#fff7e0;border:1px solid #f3dd93;color:#8a6d1a;border-radius:12px;padding:.6rem .8rem;font-size:.82rem}
+.menu{display:grid;gap:12px}
+.mbtn{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px;transition:transform .08s,border-color .15s,box-shadow .15s}
+.mbtn:active{transform:scale(.98)}.mbtn:hover{border-color:#bcd0e6;box-shadow:0 8px 20px -14px rgba(28,43,69,.5)}
+.mbtn .me{font-size:1.9rem;width:54px;height:54px;border-radius:15px;display:grid;place-items:center;flex:none}
+.m-play .me{background:#e1f1fa}.m-lb .me{background:#fff4d6}.m-bt .me{background:#fde3e3}
+.mbtn b{display:block;font-size:1.1rem}.mbtn small{color:var(--muted);font-size:.84rem}
+.seg2{display:flex;gap:8px;background:#e4edf5;border-radius:12px;padding:4px}
+.seg2 button{flex:1;padding:.6rem;border-radius:9px;font-weight:700;color:var(--muted);font-size:.92rem}
+.seg2 button.on{background:#fff;color:var(--brand);box-shadow:0 2px 6px -2px rgba(28,43,69,.2)}
+.lb-range{text-align:center;color:var(--muted);font-size:.85rem}
+.lbx{list-style:none}
+.lbx li{display:flex;align-items:center;gap:12px;padding:11px 8px;border-bottom:1px solid var(--line)}
+.lbx li:last-child{border-bottom:0}
+.lbx .rk{width:30px;height:30px;border-radius:9px;background:#eef3f8;display:grid;place-items:center;font-weight:800;flex:none;font-size:.9rem}
+.lbx .rk1{background:#fde68a}.lbx .rk2{background:#e5e7eb}.lbx .rk3{background:#fed7aa}
+.lbx .nm{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbx .nm small{display:block;color:var(--muted);font-weight:400;font-size:.76rem}
+.lbx .pt{font-weight:800;color:var(--brand)}
+.lbx li.me{background:#eef6fc;border-radius:12px}
+.lbx .empty{justify-content:center;color:var(--muted)}
+.card2{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.card2 b{font-size:1.05rem}
+.sec{font-size:1rem;margin-top:4px}
+.chal{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.chal small{color:var(--muted)}
+.pill2{font-weight:700;font-size:.82rem;padding:.3rem .7rem;border-radius:99px}
+.pill2.w{background:var(--okbg);color:var(--ok)}.pill2.l{background:var(--badbg);color:var(--bad)}.pill2.d{background:#eef3f8;color:var(--muted)}
+.empty2{color:var(--muted);font-size:.9rem;padding:8px 2px}
+.btn-sm{padding:.55rem .9rem;font-size:.9rem;border-radius:12px}
+</style>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const vibe=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch{}};
+function mount(id){const a=$('#app');a.innerHTML='';a.appendChild($(id).content.cloneNode(true));}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200);}
+const LS={get(k,d){try{const v=localStorage.getItem('dq_'+k);return v?JSON.parse(v):d;}catch{return d;}},set(k,v){try{localStorage.setItem('dq_'+k,JSON.stringify(v));}catch{}}};
+
+/* ======= CONTENT (จากตารางระเบียบปฏิบัติงาน ท่าอากาศยาน — ไม่รวมค่าปรับ) ======= */
+const ICONS={"uniform_ok": "<svg viewBox=\"0 0 128 128\"><rect x=\"6\" y=\"6\" width=\"116\" height=\"116\" rx=\"30\" fill=\"#dbeafe\"/><path d=\"M32 114c0-19 14-30 32-30s32 11 32 30z\" fill=\"#3730a3\"/><path d=\"M52 88l12 10 12-10-4-10H56z\" fill=\"#fff\"/><circle cx=\"64\" cy=\"60\" r=\"21\" fill=\"#f6c9a6\"/><path d=\"M41 56c1-16 11-24 23-24s22 8 23 24z\" fill=\"#1e3a8a\"/><rect x=\"39\" y=\"52\" width=\"50\" height=\"9\" rx=\"4\" fill=\"#1e3a8a\"/><circle cx=\"56\" cy=\"61\" r=\"3\" fill=\"#2b2d55\"/><circle cx=\"72\" cy=\"61\" r=\"3\" fill=\"#2b2d55\"/><path d=\"M56 69q8 6 16 0\" stroke=\"#2b2d55\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"98\" cy=\"98\" r=\"16\" fill=\"#16a34a\"/><path d=\"M90 98l5 6 11-13\" stroke=\"#fff\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "uniform_bad": "<svg viewBox=\"0 0 128 128\"><rect x=\"6\" y=\"6\" width=\"116\" height=\"116\" rx=\"30\" fill=\"#fee2e2\"/><path d=\"M32 114c0-19 14-30 32-30s32 11 32 30z\" fill=\"#fb923c\"/><circle cx=\"64\" cy=\"58\" r=\"21\" fill=\"#f6c9a6\"/><path d=\"M43 54c2-16 12-24 21-24s19 8 21 24c-6-7-10-4-15-9-3 6-10 6-13 2-5 4-10 4-14 7z\" fill=\"#5b4636\"/><circle cx=\"56\" cy=\"59\" r=\"3\" fill=\"#2b2d55\"/><circle cx=\"72\" cy=\"59\" r=\"3\" fill=\"#2b2d55\"/><path d=\"M57 70q7 -4 14 0\" stroke=\"#2b2d55\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"98\" cy=\"98\" r=\"16\" fill=\"#e11d48\"/><path d=\"M92 92l12 12M104 92l-12 12\" stroke=\"#fff\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>", "schedule": "<svg viewBox=\"0 0 128 128\"><rect x=\"6\" y=\"6\" width=\"116\" height=\"116\" rx=\"30\" fill=\"#e0e7ff\"/><rect x=\"36\" y=\"30\" width=\"56\" height=\"70\" rx=\"9\" fill=\"#fff\"/><rect x=\"54\" y=\"23\" width=\"20\" height=\"13\" rx=\"5\" fill=\"#6366f1\"/><path d=\"M46 50l5 5 8-9\" stroke=\"#16a34a\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"64\" y=\"48\" width=\"20\" height=\"5\" rx=\"2\" fill=\"#c7cdf5\"/><path d=\"M46 66l5 5 8-9\" stroke=\"#16a34a\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"64\" y=\"64\" width=\"20\" height=\"5\" rx=\"2\" fill=\"#c7cdf5\"/><rect x=\"46\" y=\"82\" width=\"14\" height=\"5\" rx=\"2\" fill=\"#6366f1\"/><rect x=\"64\" y=\"82\" width=\"20\" height=\"5\" rx=\"2\" fill=\"#c7cdf5\"/></svg>", "sleep": "<svg viewBox=\"0 0 128 128\"><rect x=\"6\" y=\"6\" width=\"116\" height=\"116\" rx=\"30\" fill=\"#e0e7ff\"/><rect x=\"22\" y=\"84\" width=\"84\" height=\"9\" rx=\"4\" fill=\"#c7cdf5\"/><path d=\"M28 84c0-11 10-18 26-18h26c9 0 12 7 12 18z\" fill=\"#60a5fa\"/><circle cx=\"42\" cy=\"72\" r=\"13\" fill=\"#f6c9a6\"/><path d=\"M30 70c0-9 7-14 13-14s11 5 11 11c-4-3-8-2-11-1-2-3-9-2-13 4z\" fill=\"#4b3a2a\"/><path d=\"M36 72h6M46 72h6\" stroke=\"#2b2d55\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M38 80q4 3 8 0\" stroke=\"#2b2d55\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><text x=\"82\" y=\"52\" font-family=\"sans-serif\" font-size=\"18\" font-weight=\"800\" fill=\"#6366f1\">Z</text><text x=\"95\" y=\"42\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"800\" fill=\"#818cf8\">z</text></svg>", "polite": "<svg viewBox=\"0 0 128 128\"><rect x=\"6\" y=\"6\" width=\"116\" height=\"116\" rx=\"30\" fill=\"#dcfce7\"/><circle cx=\"56\" cy=\"64\" r=\"27\" fill=\"#fde047\"/><circle cx=\"47\" cy=\"59\" r=\"3.6\" fill=\"#2b2d55\"/><circle cx=\"65\" cy=\"59\" r=\"3.6\" fill=\"#2b2d55\"/><path d=\"M45 70q11 11 22 0\" stroke=\"#2b2d55\" stroke-width=\"3.6\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"80\" y=\"30\" width=\"34\" height=\"24\" rx=\"8\" fill=\"#fff\"/><path d=\"M86 54l-1 9 11-7z\" fill=\"#fff\"/><path d=\"M97 37c-3-3-8 0-5 4l5 6 5-6c3-4-2-7-5-4z\" fill=\"#e11d48\"/></svg>", "radio": "<svg viewBox=\"0 0 128 128\"><rect x=\"6\" y=\"6\" width=\"116\" height=\"116\" rx=\"30\" fill=\"#fee2e2\"/><line x1=\"80\" y1=\"58\" x2=\"98\" y2=\"34\" stroke=\"#b91c1c\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"98\" cy=\"34\" r=\"4\" fill=\"#b91c1c\"/><rect x=\"30\" y=\"58\" width=\"64\" height=\"42\" rx=\"8\" fill=\"#ef4444\"/><circle cx=\"50\" cy=\"79\" r=\"10\" fill=\"#fff\"/><circle cx=\"50\" cy=\"79\" r=\"4.5\" fill=\"#ef4444\"/><rect x=\"66\" y=\"67\" width=\"22\" height=\"6\" rx=\"3\" fill=\"#fff\"/><rect x=\"66\" y=\"80\" width=\"22\" height=\"11\" rx=\"3\" fill=\"#fecaca\"/><circle cx=\"34\" cy=\"42\" r=\"5\" fill=\"#7c3aed\"/><rect x=\"38\" y=\"28\" width=\"3\" height=\"16\" fill=\"#7c3aed\"/><circle cx=\"54\" cy=\"36\" r=\"4\" fill=\"#a855f7\"/><rect x=\"57\" y=\"24\" width=\"3\" height=\"14\" fill=\"#a855f7\"/></svg>", "ontime": "<svg viewBox=\"0 0 128 128\"><rect x=\"6\" y=\"6\" width=\"116\" height=\"116\" rx=\"30\" fill=\"#dcfce7\"/><circle cx=\"58\" cy=\"60\" r=\"30\" fill=\"#fff\" stroke=\"#16a34a\" stroke-width=\"5\"/><line x1=\"58\" y1=\"60\" x2=\"58\" y2=\"42\" stroke=\"#16a34a\" stroke-width=\"5\" stroke-linecap=\"round\"/><line x1=\"58\" y1=\"60\" x2=\"72\" y2=\"66\" stroke=\"#16a34a\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"58\" cy=\"60\" r=\"4\" fill=\"#16a34a\"/><circle cx=\"96\" cy=\"94\" r=\"15\" fill=\"#16a34a\"/><path d=\"M89 94l5 5 9-11\" stroke=\"#fff\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "smoke": "<svg viewBox=\"0 0 128 128\"><rect x=\"6\" y=\"6\" width=\"116\" height=\"116\" rx=\"30\" fill=\"#fee2e2\"/><path d=\"M40 66c-4-6 4-8 0-15M53 64c-4-6 4-8 0-15\" stroke=\"#9ca3af\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"30\" y=\"76\" width=\"46\" height=\"12\" rx=\"3\" fill=\"#fff\" stroke=\"#e5e7eb\" stroke-width=\"1\"/><rect x=\"64\" y=\"76\" width=\"12\" height=\"12\" rx=\"2\" fill=\"#f59e0b\"/><rect x=\"30\" y=\"76\" width=\"7\" height=\"12\" fill=\"#ef4444\"/><circle cx=\"62\" cy=\"64\" r=\"32\" fill=\"none\" stroke=\"#e11d48\" stroke-width=\"6\"/><line x1=\"40\" y1=\"42\" x2=\"84\" y2=\"86\" stroke=\"#e11d48\" stroke-width=\"6\"/></svg>", "late": "<svg viewBox=\"0 0 128 128\"><rect x=\"6\" y=\"6\" width=\"116\" height=\"116\" rx=\"30\" fill=\"#ffedd5\"/><circle cx=\"56\" cy=\"62\" r=\"29\" fill=\"#fff\" stroke=\"#f59e0b\" stroke-width=\"5\"/><line x1=\"38\" y1=\"36\" x2=\"45\" y2=\"43\" stroke=\"#f59e0b\" stroke-width=\"5\" stroke-linecap=\"round\"/><line x1=\"74\" y1=\"36\" x2=\"67\" y2=\"43\" stroke=\"#f59e0b\" stroke-width=\"5\" stroke-linecap=\"round\"/><line x1=\"56\" y1=\"62\" x2=\"56\" y2=\"44\" stroke=\"#f59e0b\" stroke-width=\"5\" stroke-linecap=\"round\"/><line x1=\"56\" y1=\"62\" x2=\"68\" y2=\"62\" stroke=\"#ef4444\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"56\" cy=\"62\" r=\"4\" fill=\"#f59e0b\"/><circle cx=\"98\" cy=\"94\" r=\"15\" fill=\"#ef4444\"/><rect x=\"96\" y=\"86\" width=\"4\" height=\"12\" rx=\"2\" fill=\"#fff\"/><circle cx=\"98\" cy=\"102\" r=\"2.6\" fill=\"#fff\"/></svg>", "rude": "<svg viewBox=\"0 0 128 128\"><rect x=\"6\" y=\"6\" width=\"116\" height=\"116\" rx=\"30\" fill=\"#fee2e2\"/><circle cx=\"56\" cy=\"64\" r=\"27\" fill=\"#fca5a5\"/><path d=\"M44 54l12 5M68 54l-12 5\" stroke=\"#7f1d1d\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><circle cx=\"50\" cy=\"62\" r=\"3.2\" fill=\"#2b2d55\"/><circle cx=\"62\" cy=\"62\" r=\"3.2\" fill=\"#2b2d55\"/><path d=\"M48 77q8 -6 16 0\" stroke=\"#2b2d55\" stroke-width=\"3.6\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"80\" y=\"28\" width=\"36\" height=\"24\" rx=\"7\" fill=\"#dc2626\"/><path d=\"M88 52l-1 9 10-6z\" fill=\"#dc2626\"/><text x=\"86\" y=\"45\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"900\" fill=\"#fff\">#!</text></svg>", "noisy": "<svg viewBox=\"0 0 128 128\"><rect x=\"6\" y=\"6\" width=\"116\" height=\"116\" rx=\"30\" fill=\"#ffedd5\"/><rect x=\"26\" y=\"34\" width=\"42\" height=\"28\" rx=\"9\" fill=\"#60a5fa\"/><path d=\"M34 62l-2 9 11-7z\" fill=\"#60a5fa\"/><rect x=\"34\" y=\"45\" width=\"24\" height=\"6\" rx=\"3\" fill=\"#fff\"/><rect x=\"62\" y=\"48\" width=\"40\" height=\"28\" rx=\"9\" fill=\"#f59e0b\"/><path d=\"M92 76l3 9-11-7z\" fill=\"#f59e0b\"/><rect x=\"70\" y=\"59\" width=\"24\" height=\"6\" rx=\"3\" fill=\"#fff\"/><path d=\"M30 98a20 9 0 0 1 40 0z\" fill=\"#fbbf24\"/><rect x=\"28\" y=\"96\" width=\"44\" height=\"5\" fill=\"#16a34a\"/><path d=\"M30 92a20 11 0 0 1 40 0z\" fill=\"#f59e0b\"/></svg>", "dragbag": "<svg viewBox=\"0 0 128 128\"><rect x=\"6\" y=\"6\" width=\"116\" height=\"116\" rx=\"30\" fill=\"#fee2e2\"/><rect x=\"22\" y=\"94\" width=\"86\" height=\"8\" rx=\"4\" fill=\"#fca5a5\"/><path d=\"M58 44c-11 2-17 15-17 32 0 11 7 16 19 16s19-5 19-16c0-17-6-30-17-32z\" fill=\"#374151\"/><path d=\"M53 45l5-9h8l5 9z\" fill=\"#4b5563\"/><line x1=\"28\" y1=\"68\" x2=\"42\" y2=\"68\" stroke=\"#9ca3af\" stroke-width=\"4\" stroke-linecap=\"round\"/><line x1=\"24\" y1=\"80\" x2=\"40\" y2=\"80\" stroke=\"#9ca3af\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>", "speed": "<svg viewBox=\"0 0 128 128\"><rect x=\"6\" y=\"6\" width=\"116\" height=\"116\" rx=\"30\" fill=\"#fee2e2\"/><rect x=\"50\" y=\"56\" width=\"46\" height=\"24\" rx=\"7\" fill=\"#2563eb\"/><rect x=\"58\" y=\"46\" width=\"22\" height=\"14\" rx=\"4\" fill=\"#93c5fd\"/><circle cx=\"62\" cy=\"86\" r=\"9\" fill=\"#1f2937\"/><circle cx=\"62\" cy=\"86\" r=\"3.5\" fill=\"#9ca3af\"/><circle cx=\"86\" cy=\"86\" r=\"9\" fill=\"#1f2937\"/><circle cx=\"86\" cy=\"86\" r=\"3.5\" fill=\"#9ca3af\"/><line x1=\"18\" y1=\"58\" x2=\"44\" y2=\"58\" stroke=\"#ef4444\" stroke-width=\"5\" stroke-linecap=\"round\"/><line x1=\"14\" y1=\"70\" x2=\"42\" y2=\"70\" stroke=\"#ef4444\" stroke-width=\"5\" stroke-linecap=\"round\"/><line x1=\"20\" y1=\"82\" x2=\"40\" y2=\"82\" stroke=\"#f59e0b\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>", "fight": "<svg viewBox=\"0 0 128 128\"><rect x=\"6\" y=\"6\" width=\"116\" height=\"116\" rx=\"30\" fill=\"#fee2e2\"/><path d=\"M64 16l7 16 17-6-5 17 17 8-17 6 5 17-17-6-7 16-7-16-17 6 5-17-17-6 17-8-5-17 17 6z\" fill=\"#ef4444\"/><g transform=\"rotate(-12 50 66)\"><rect x=\"36\" y=\"56\" width=\"26\" height=\"22\" rx=\"8\" fill=\"#f6c9a6\"/><line x1=\"42\" y1=\"62\" x2=\"58\" y2=\"62\" stroke=\"#c98a5e\" stroke-width=\"2.4\"/><line x1=\"42\" y1=\"68\" x2=\"58\" y2=\"68\" stroke=\"#c98a5e\" stroke-width=\"2.4\"/></g><g transform=\"rotate(12 80 66)\"><rect x=\"68\" y=\"56\" width=\"26\" height=\"22\" rx=\"8\" fill=\"#f6c9a6\"/><line x1=\"72\" y1=\"62\" x2=\"88\" y2=\"62\" stroke=\"#c98a5e\" stroke-width=\"2.4\"/><line x1=\"72\" y1=\"68\" x2=\"88\" y2=\"68\" stroke=\"#c98a5e\" stroke-width=\"2.4\"/></g></svg>", "bribe": "<svg viewBox=\"0 0 128 128\"><rect x=\"6\" y=\"6\" width=\"116\" height=\"116\" rx=\"30\" fill=\"#fee2e2\"/><circle cx=\"96\" cy=\"40\" r=\"12\" fill=\"#e11d48\"/><rect x=\"90\" y=\"38\" width=\"12\" height=\"4\" rx=\"2\" fill=\"#fff\"/><rect x=\"48\" y=\"52\" width=\"46\" height=\"28\" rx=\"4\" fill=\"#15803d\"/><rect x=\"52\" y=\"56\" width=\"38\" height=\"20\" rx=\"3\" fill=\"#22c55e\"/><circle cx=\"71\" cy=\"66\" r=\"8\" fill=\"#dcfce7\"/><text x=\"66\" y=\"71\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"800\" fill=\"#166534\">฿</text><path d=\"M28 82c0-7 7-9 14-9h22v20H42c-7 0-14-2-14-11z\" fill=\"#f6c9a6\"/><path d=\"M40 73v20M52 73v20\" stroke=\"#e3ad84\" stroke-width=\"2.4\"/></svg>", "recycle": "<svg viewBox=\"0 0 128 128\"><rect x=\"6\" y=\"6\" width=\"116\" height=\"116\" rx=\"30\" fill=\"#dcfce7\"/><rect x=\"56\" y=\"34\" width=\"16\" height=\"8\" rx=\"3\" fill=\"#15803d\"/><path d=\"M40 44h48l-6 12H46z\" fill=\"#15803d\"/><rect x=\"44\" y=\"52\" width=\"40\" height=\"48\" rx=\"6\" fill=\"#22c55e\"/><path d=\"M58 64a14 14 0 1 1 -4 11\" fill=\"none\" stroke=\"#fff\" stroke-width=\"4.5\" stroke-linecap=\"round\"/><path d=\"M54 60l2 11 10-5z\" fill=\"#fff\"/></svg>", "broom": "<svg viewBox=\"0 0 128 128\"><rect x=\"6\" y=\"6\" width=\"116\" height=\"116\" rx=\"30\" fill=\"#dcfce7\"/><line x1=\"46\" y1=\"30\" x2=\"76\" y2=\"74\" stroke=\"#a16207\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M68 70l22 14-7 12-24-12z\" fill=\"#f59e0b\"/><path d=\"M66 78l20 12M70 72l18 14\" stroke=\"#b45309\" stroke-width=\"2.4\"/><path d=\"M38 58l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z\" fill=\"#16a34a\"/><path d=\"M92 40l1.6 4.5 4.5 1.6-4.5 1.6-1.6 4.5-1.6-4.5-4.5-1.6 4.5-1.6z\" fill=\"#22c55e\"/></svg>", "team": "<svg viewBox=\"0 0 128 128\"><rect x=\"6\" y=\"6\" width=\"116\" height=\"116\" rx=\"30\" fill=\"#e0e7ff\"/><rect x=\"26\" y=\"54\" width=\"12\" height=\"24\" rx=\"3\" fill=\"#4338ca\"/><path d=\"M36 60l34-16v44l-34-14z\" fill=\"#6366f1\"/><path d=\"M70 44l10-4v48l-10-4z\" fill=\"#818cf8\"/><path d=\"M86 50q10 12 0 28\" stroke=\"#4338ca\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M94 44q15 18 0 40\" stroke=\"#a5b4fc\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/></svg>"};
+
+const ROUNDS=[
+ {type:'sort2',title:'รอบที่ 1 · แยกให้ถูก',instr:'ลากการ์ดไปทาง ✅ ปฏิบัติถูกต้อง หรือ ⛔ ผิดระเบียบ',
+  left:{id:'bad',label:'⛔ ผิดระเบียบ'},right:{id:'ok',label:'✅ ปฏิบัติถูกต้อง'},
+  cards:[
+   {t:'แต่งกายด้วยเครื่องแบบที่กำหนดเรียบร้อย',a:'ok',img:'uniform_ok'},
+   {t:'ไม่แต่งกายตามเครื่องแบบที่กำหนด',a:'bad',img:'uniform_bad'},
+   {t:'ตรวจสอบตารางการทำงานประจำวันก่อนเริ่มงาน',a:'ok',img:'schedule'},
+   {t:'นอนหลับบนพื้นอาคารขณะปฏิบัติงาน',a:'bad',img:'sleep'},
+   {t:'พูดจาสุภาพ ยิ้มแย้มกับผู้โดยสาร',a:'ok',img:'polite'},
+   {t:'เปิดวิทยุฟังเพลงเสียงดังขณะทำงาน',a:'bad',img:'radio'},
+   {t:'เข้าเวรตรงเวลาและเตรียมอุปกรณ์ให้พร้อม',a:'ok',img:'ontime'},
+   {t:'สูบบุหรี่ในพื้นที่ปฏิบัติงาน',a:'bad',img:'smoke'},
+  ]},
+ {type:'category',title:'รอบที่ 2 · จัดหมวดหมู่',instr:'ลากการ์ดขึ้นไปใส่กล่องให้ตรงประเภทความผิด',
+  bins:[
+   {id:'A',label:'👔 เตรียมพร้อม/แต่งกาย'},
+   {id:'B',label:'🙋 มารยาท/พฤติกรรม'},
+   {id:'C',label:'🧹 ความสะอาด/ปลอดภัย'},
+   {id:'D',label:'⛔ ความผิดร้ายแรง'},
+  ],
+  cards:[
+   {t:'ไม่แต่งกายตามเครื่องแบบที่กำหนด',a:'A',img:'uniform_bad'},
+   {t:'เข้าเวรช้ากว่า 15 นาที / ไม่เตรียมอุปกรณ์',a:'A',img:'late'},
+   {t:'พูดจาหยาบคายกับผู้โดยสาร',a:'B',img:'rude'},
+   {t:'คุยเล่นเสียงดัง กินอาหารขณะทำงาน',a:'B',img:'noisy'},
+   {t:'ลากถุงขยะ/ไม้ถูพื้นไปกับพื้นทางเดิน',a:'C',img:'dragbag'},
+   {t:'ขับรถทำความสะอาดเร็วเกินกำหนด',a:'C',img:'speed'},
+   {t:'ทะเลาะวิวาท / ลักขโมยสิ่งของ',a:'D',img:'fight'},
+   {t:'เรียกเก็บเงินหรือรับสินบน',a:'D',img:'bribe'},
+  ]},
+ {type:'match',title:'รอบที่ 3 · จับคู่สถานการณ์',instr:'ลากสถานการณ์ทางซ้าย ไปวางกับสิ่งที่ควรทำทางขวา',
+  pairs:[
+   {l:'ก่อนเริ่มกะทำงาน',r:'ตรวจสอบตารางงาน & เตรียมอุปกรณ์',img:'schedule'},
+   {l:'ผู้โดยสารเข้ามาถามทาง',r:'ตอบด้วยความสุภาพ ยิ้มแย้ม',img:'polite'},
+   {l:'ต้องเก็บ/คัดแยกขยะ',r:'ใช้ถุงขยะที่กำหนด ไม่ใช้ถุงสัญลักษณ์ ทอท.',img:'recycle'},
+   {l:'ทำความสะอาดเสร็จแล้ว',r:'วางถังขยะ/อุปกรณ์กลับเข้าที่',img:'broom'},
+  ]},
+];
+
+/* ======= STATE ======= */
+let R=0,SCORE=0,CORRECT=0,TOTAL=0,STEP=0;
+
+function startGame(){R=0;SCORE=0;CORRECT=0;TOTAL=0;renderRound();}
+function addScore(pts,x,y){SCORE+=pts;$('#score').textContent=SCORE;if(pts>0&&x!=null){const f=document.createElement('div');f.className='float-pts';f.textContent='+'+pts;f.style.left=x-16+'px';f.style.top=y-24+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000);}}
+function totalItems(){return ROUNDS.reduce((n,r)=>n+(r.type==='sort2'||r.type==='category'?r.cards.length:r.type==='match'?r.pairs.length:r.steps.length),0);}
+
+function renderRound(){
+  if(R>=ROUNDS.length)return showResult();
+  const r=ROUNDS[R];
+  mount('#tpl-game');
+  $('#roundNum').textContent='รอบ '+(R+1)+'/'+ROUNDS.length;
+  $('#qtitle').textContent=r.title;
+  $('#qinstr').textContent=r.instr;
+  $('#score').textContent=SCORE;
+  $('#quit').onclick=()=>{if(confirm('ออกจากเกม? คะแนนรอบนี้จะไม่ถูกบันทึก'))showHome();};
+  updateProgress();
+  ({sort2:renderSort2,category:renderCategory,match:renderMatch,order:renderOrder}[r.type])(r);
+}
+function updateProgress(){
+  let done=0;for(let i=0;i<R;i++){const r=ROUNDS[i];done+=r.type==='sort2'||r.type==='category'?r.cards.length:r.type==='match'?r.pairs.length:r.steps.length;}
+  $('#pbar').style.width=Math.round((done+STEP)/totalItems()*100)+'%';
+}
+function nextRound(){R++;STEP=0;renderRound();}
+
+/* ======= shared pointer drag ======= */
+function makeDrag(el,{onStart,onMove,onDrop}){
+  el.style.touchAction='none';
+  el.addEventListener('pointerdown',e=>{
+    if(el.dataset.locked)return;
+    if(e.button!=null&&e.button>0)return;
+    e.preventDefault();
+    const r=el.getBoundingClientRect();
+    const off={x:e.clientX-r.left,y:e.clientY-r.top,w:r.width,h:r.height,sx:e.clientX,sy:e.clientY};
+    try{el.setPointerCapture(e.pointerId);}catch{}
+    let moved=false;
+    onStart&&onStart(el,off);
+    const mv=ev=>{if(Math.abs(ev.clientX-off.sx)+Math.abs(ev.clientY-off.sy)>4)moved=true;onMove&&onMove(el,ev,off);};
+    const up=ev=>{
+      el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);
+      onDrop&&onDrop(el,ev,off,moved);
+    };
+    el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  });
+}
+function liftTo(el,ev,off){el.classList.add('dragging');el.style.width=off.w+'px';el.style.left=(ev.clientX-off.x)+'px';el.style.top=(ev.clientY-off.y)+'px';}
+function dropTargetAt(x,y,sel){const was=[];$$('.dragging').forEach(d=>{was.push([d,d.style.pointerEvents]);d.style.pointerEvents='none';});const el=document.elementFromPoint(x,y);was.forEach(([d,v])=>d.style.pointerEvents=v);return el?el.closest(sel):null;}
+
+/* ======= ROUND: sort2 (deck, two side bins) ======= */
+const GHOST_SVG='<svg viewBox=\"0 0 300 372\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M150 68 C118 64 92 68 80 92 C68 112 86 128 62 152 C48 176 54 216 52 252 C50 290 68 322 98 338 C128 352 172 352 202 338 C232 322 250 290 248 252 C246 216 252 176 238 152 C214 128 232 112 220 92 C208 68 182 64 150 68 Z\" fill=\"rgba(255,255,255,.62)\" stroke=\"#b7c1da\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M132 76 C134 60 136 52 132 44 C126 40 128 30 138 33 C135 24 150 22 149 31 C153 23 167 27 159 35 C169 34 169 46 160 45 C164 54 166 62 168 76 C158 70 142 70 132 76 Z\" fill=\"#ffffff\" stroke=\"#b7c1da\" stroke-width=\"3\" stroke-linejoin=\"round\"/></svg>';
+function deckSort(r,bins,layout){
+  const cards=shuffle(r.cards.slice());
+  let idx=0;
+  const stage=$('#stage');
+  stage.innerHTML=layout;
+  const deck=$('#deck');
+  function renderStack(){let st=deck.querySelector('.deckstack');if(!st){st=document.createElement('div');st.className='deckstack';deck.insertBefore(st,deck.firstChild);}const rem=Math.min(4,Math.max(0,cards.length-idx-1));st.innerHTML='';for(let i=rem;i>=1;i--){const g=document.createElement('div');g.className='ghostbag g'+i;g.innerHTML=GHOST_SVG;st.appendChild(g);}}
+  function showCard(){
+    updateProgress();
+    if(idx>=cards.length){const st=deck.querySelector('.deckstack');if(st)st.innerHTML='';setTimeout(nextRound,320);return;}
+    renderStack();
+    const c=cards[idx];
+    const el=document.createElement('div');el.className='pcard bag pop';el.innerHTML='<span class="bagart"><svg viewBox=\"0 0 300 372\" xmlns=\"http://www.w3.org/2000/svg\"><defs><clipPath id=\"bagclip\"><path d=\"M150 68 C118 64 92 68 80 92 C68 112 86 128 62 152 C48 176 54 216 52 252 C50 290 68 322 98 338 C128 352 172 352 202 338 C232 322 250 290 248 252 C246 216 252 176 238 152 C214 128 232 112 220 92 C208 68 182 64 150 68 Z\"/></clipPath></defs><g clip-path=\"url(#bagclip)\"><path d=\"M150 68 C118 64 92 68 80 92 C68 112 86 128 62 152 C48 176 54 216 52 252 C50 290 68 322 98 338 C128 352 172 352 202 338 C232 322 250 290 248 252 C246 216 252 176 238 152 C214 128 232 112 220 92 C208 68 182 64 150 68 Z\" fill=\"rgba(255,255,255,.72)\"/><path d=\"M58 300 Q80 288 98 299 Q116 286 134 299 Q150 287 170 299 Q188 286 206 299 Q224 288 242 301 L242 332 Q210 350 150 350 Q90 350 58 332 Z\" fill=\"#edf0fb\"/><path d=\"M94 314 q10 -8 20 0 M140 318 q12 -8 24 0 M188 314 q10 -8 20 0\" fill=\"none\" stroke=\"#cfd6ef\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><ellipse cx=\"104\" cy=\"150\" rx=\"36\" ry=\"68\" fill=\"#ffffff\" opacity=\".33\" transform=\"rotate(-12 104 150)\"/><path d=\"M146 80 C110 150 100 244 104 322 M152 80 C150 160 150 254 150 334 M156 80 C196 150 204 244 200 322 M74 152 C68 214 72 276 90 318 M226 152 C232 214 228 276 210 318\" fill=\"none\" stroke=\"#c6cdec\" stroke-width=\"2.6\" stroke-linecap=\"round\" opacity=\".85\"/></g><path d=\"M150 68 C118 64 92 68 80 92 C68 112 86 128 62 152 C48 176 54 216 52 252 C50 290 68 322 98 338 C128 352 172 352 202 338 C232 322 250 290 248 252 C246 216 252 176 238 152 C214 128 232 112 220 92 C208 68 182 64 150 68 Z\" fill=\"none\" stroke=\"#9aa3c7\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M132 76 C134 60 136 52 132 44 C126 40 128 30 138 33 C135 24 150 22 149 31 C153 23 167 27 159 35 C169 34 169 46 160 45 C164 54 166 62 168 76 C158 70 142 70 132 76 Z\" fill=\"#ffffff\" stroke=\"#9aa3c7\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M140 52 l16 6 M139 61 l18 5\" fill=\"none\" stroke=\"#c6cdec\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></svg></span><div class="bag-in"><div class="ill-wrap">'+(ICONS[c.img]||'')+'</div><span class="ptext">'+esc(c.t)+'</span></div>';
+    deck.appendChild(el);
+    bins.forEach(b=>$('[data-bin="'+b.id+'"]')?.classList.remove('hot','good','nope'));
+    makeDrag(el,{
+      onStart(el,off){liftTo(el,{clientX:off.sx,clientY:off.sy},off);},
+      onMove(el,ev,off){
+        el.style.left=(ev.clientX-off.x)+'px';el.style.top=(ev.clientY-off.y)+'px';
+        const t=dropTargetAt(ev.clientX,ev.clientY,'[data-bin]');
+        bins.forEach(b=>{const be=$('[data-bin="'+b.id+'"]');be.classList.toggle('hot',be===t);});
+      },
+      onDrop(el,ev,off,moved){
+        const t=dropTargetAt(ev.clientX,ev.clientY,'[data-bin]');
+        bins.forEach(b=>$('[data-bin="'+b.id+'"]').classList.remove('hot'));
+        el.classList.remove('dragging');el.removeAttribute('style');
+        if(!moved||!t){return;}
+        el.dataset.locked=1;
+        const ok=t.dataset.bin===c.a;
+        TOTAL++;STEP++;
+        if(ok){CORRECT++;addScore(100,ev.clientX,ev.clientY);vibe(25);flashBin(t,true);}
+        else{addScore(0);vibe([50,40,50]);flashBin(t,false);}
+        el.remove();idx++;showCard();
+      }
+    });
+  }
+  showCard();
+}
+function flashBin(t,ok){t.classList.add(ok?'good':'nope');setTimeout(()=>t.classList.remove('good','nope'),420);}
+
+function renderSort2(r){
+  deckSort(r,[r.left,r.right],
+   '<div class="sort2"><div class="bins2">'
+   +'<div class="bin bin-bad" data-bin="'+r.left.id+'">'+esc(r.left.label)+'</div>'
+   +'<div class="bin bin-ok" data-bin="'+r.right.id+'">'+esc(r.right.label)+'</div></div>'
+   +'<div class="deck" id="deck"></div><div class="hint">👆 ลากการ์ดไปซ้ายหรือขวา</div></div>');
+}
+/* ======= ROUND: category (deck, bins grid on top) ======= */
+function renderCategory(r){
+  const bins=r.bins;
+  deckSort(r,bins,
+   '<div class="cat"><div class="bins4">'
+   +bins.map(b=>'<div class="bin binc" data-bin="'+b.id+'">'+esc(b.label)+'</div>').join('')
+   +'</div><div class="deck" id="deck"></div><div class="hint">👆 ลากขึ้นไปใส่กล่อง</div></div>');
+}
+
+/* ======= ROUND: match (drag left chips onto right slots) ======= */
+function renderMatch(r){
+  const pairs=r.pairs.map((p,i)=>({...p,id:'p'+i}));
+  const lefts=shuffle(pairs.slice()),rights=shuffle(pairs.slice());
+  const stage=$('#stage');
+  stage.innerHTML='<div class="match"><div class="mcol" id="mLeft"></div><div class="mcol" id="mRight"></div></div>';
+  rights.forEach(p=>{const s=document.createElement('div');s.className='slot';s.dataset.match=p.id;s.innerHTML='<span class="slabel">'+esc(p.r)+'</span>';$('#mRight').appendChild(s);});
+  lefts.forEach(p=>{
+    const c=document.createElement('div');c.className='chip';c.dataset.id=p.id;c.innerHTML='<span class="cic">'+(ICONS[p.img]||'')+'</span><span class="ctext">'+esc(p.l)+'</span>';$('#mLeft').appendChild(c);
+    makeDrag(c,{
+      onStart(el,off){liftTo(el,{clientX:off.sx,clientY:off.sy},off);},
+      onMove(el,ev,off){el.style.left=(ev.clientX-off.x)+'px';el.style.top=(ev.clientY-off.y)+'px';
+        const t=dropTargetAt(ev.clientX,ev.clientY,'.slot');$$('.slot').forEach(s=>s.classList.toggle('hot',s===t&&!s.dataset.done));},
+      onDrop(el,ev,off,moved){
+        const t=dropTargetAt(ev.clientX,ev.clientY,'.slot');$$('.slot').forEach(s=>s.classList.remove('hot'));
+        el.classList.remove('dragging');el.style='';
+        if(!moved||!t||t.dataset.done){return;}
+        if(t.dataset.match===el.dataset.id){
+          TOTAL++;CORRECT++;STEP++;addScore(100,ev.clientX,ev.clientY);vibe(25);
+          t.dataset.done=1;el.dataset.locked=1;t.classList.add('good');el.classList.add('matched');
+          t.insertBefore(el,t.firstChild);el.style.position='static';
+          updateProgress();
+          if($$('.chip.matched').length===pairs.length)setTimeout(nextRound,420);
+        }else{TOTAL++;STEP+=0;addScore(0);vibe([50,40,50]);t.classList.add('nope');setTimeout(()=>t.classList.remove('nope'),420);el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),400);}
+      }
+    });
+  });
+}
+
+/* ======= ROUND: order (drag to reorder) ======= */
+function renderOrder(r){
+  const stage=$('#stage');
+  stage.innerHTML='<div class="order" id="olist"></div><button class="btn btn-primary btn-block" id="checkOrder" style="margin-top:14px">ตรวจคำตอบ ✓</button>';
+  const list=$('#olist');
+  let items=shuffle(r.steps.map((st,i)=>({t:st.t,img:st.img,correct:i})));
+  // avoid starting already-correct
+  if(items.every((it,i)=>it.correct===i))items=shuffle(items);
+  function paint(){list.innerHTML='';items.forEach((it,i)=>{const row=document.createElement('div');row.className='orow';row.dataset.i=i;row.innerHTML='<span class="onum">'+(i+1)+'</span><span class="oic">'+(ICONS[it.img]||'')+'</span><span class="otext">'+esc(it.t)+'</span><span class="ohandle">⠿</span>';list.appendChild(row);bindRow(row);});}
+  function bindRow(row){
+    makeDrag(row,{
+      onStart(el,off){el._items=list.getBoundingClientRect();liftTo(el,{clientX:off.sx,clientY:off.sy},off);el.classList.add('lifted');
+        const ph=document.createElement('div');ph.className='orow ghost';ph.style.height=off.h+'px';list.insertBefore(ph,list.children[+el.dataset.i]);el._ph=ph;},
+      onMove(el,ev,off){el.style.left=(ev.clientX-off.x)+'px';el.style.top=(ev.clientY-off.y)+'px';
+        const rows=[...list.querySelectorAll('.orow:not(.dragging)')];let placed=false;
+        for(const rr of rows){if(rr===el._ph)continue;const rc=rr.getBoundingClientRect();if(ev.clientY<rc.top+rc.height/2){list.insertBefore(el._ph,rr);placed=true;break;}}
+        if(!placed)list.appendChild(el._ph);},
+      onDrop(el,ev,off,moved){list.insertBefore(el,el._ph);el._ph.remove();el.classList.remove('dragging','lifted');el.style='';
+        items=[...list.querySelectorAll('.orow')].map(rw=>items[+rw.dataset.i]);
+        [...list.querySelectorAll('.orow')].forEach((rw,i)=>{rw.dataset.i=i;rw.querySelector('.onum').textContent=i+1;});}
+    });
+  }
+  paint();
+  $('#checkOrder').onclick=()=>{
+    const rows=[...list.querySelectorAll('.orow')];let ok=0;
+    rows.forEach((rw,i)=>{const good=items[i].correct===i;rw.classList.add(good?'good':'nope');if(good)ok++;});
+    TOTAL+=items.length;CORRECT+=ok;STEP=items.length;SCORE+=ok*100;$('#score').textContent=SCORE;updateProgress();
+    if(ok===items.length){vibe(30);burst();}else vibe([50,40,50]);
+    $('#checkOrder').textContent=ok===items.length?'เยี่ยม! ไปต่อ →':'ไปต่อ ('+ok+'/'+items.length+' ถูก) →';
+    $('#checkOrder').onclick=nextRound;
+  };
+}
+
+/* ======= RESULT ======= */
+function showResult(){
+  mount('#tpl-result');
+  const acc=TOTAL?Math.round(CORRECT/TOTAL*100):0;
+  const stars=acc>=90?3:acc>=65?2:acc>=40?1:0;
+  const best=Math.max(LS.get('best',0),SCORE);LS.set('best',best);
+  $('#rStars').textContent='★★★'.slice(0,stars)+'☆☆☆'.slice(0,3-stars);
+  $('#rScore').textContent=SCORE;$('#rAcc').textContent=acc+'%';$('#rBest').textContent=best;
+  const t=stars===3?['🏆','สุดยอด! แม่นระเบียบมาก']:stars===2?['🎉','เก่งมาก! อีกนิดก็เพอร์เฟกต์']:stars===1?['💪','ผ่านแล้ว ลองอีกครั้งนะ']:['📚','ทบทวนอีกหน่อยแล้วลองใหม่'];
+  $('#rEmoji').textContent=t[0];$('#rTitle').textContent=t[1];
+  $('#rMsg').textContent='ตอบถูก '+CORRECT+' จาก '+TOTAL+' ข้อ';
+  $('#againBtn').onclick=startGame;$('#homeBtn').onclick=showHome;if(ME)saveQuizResult();
+  if(stars>=2)burst();
+}
+
+/* ======= confetti ======= */
+function burst(){
+  const cv=$('#confetti');cv.classList.remove('hidden');const ctx=cv.getContext('2d'),dpr=devicePixelRatio||1;
+  cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  const cols=['#1D428A','#4EC3E0','#FEC909','#3FBCBE','#D92526','#236192'];
+  const ps=Array.from({length:130},()=>({x:innerWidth/2+(Math.random()-.5)*90,y:innerHeight*.32,vx:(Math.random()-.5)*12,vy:-Math.random()*13-4,r:Math.random()*6+4,c:cols[Math.random()*cols.length|0],a:Math.random()*6,va:(Math.random()-.5)*.3}));
+  const t0=performance.now();
+  (function fr(t){ctx.clearRect(0,0,innerWidth,innerHeight);ps.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);ctx.restore();});if(t-t0<3200)requestAnimationFrame(fr);else{ctx.clearRect(0,0,innerWidth,innerHeight);cv.classList.add('hidden');}})(t0);
+}
+
+/* ======= start screen ======= */
+const MONTH_THEMES={
+ 1:{icon:'🎉',greet:'🎉 สวัสดีปีใหม่ · Happy New Year',fx:['✨','🎉','⭐','🎊'],motion:'fall'},
+ 2:{icon:'💗',greet:'💗 Happy Valentine’s Day',fx:['💗','💕','🌹'],motion:'rise'},
+ 3:{icon:'☘️',greet:'🍀 Happy St. Patrick’s Day',fx:['☘️','🍀','✨'],motion:'fall'},
+ 4:{icon:'🐣',greet:'🌷 Happy Easter',fx:['🌷','🥚','🐣','🌼'],motion:'fall'},
+ 5:{icon:'🌸',greet:'🌸 สดใสรับต้นฤดู',fx:['🌸','🌼','✨'],motion:'fall'},
+ 6:{icon:'☀️',greet:'☀️ Happy Summer',fx:['☀️','🌊','🏖️'],motion:'drift'},
+ 7:{icon:'🍦',greet:'🍦 สดชื่นรับซัมเมอร์',fx:['🍦','🌴','🌞'],motion:'rise'},
+ 8:{icon:'🐚',greet:'🌊 Enjoy the Summer',fx:['🐚','🐠','🌊'],motion:'drift'},
+ 9:{icon:'🍁',greet:'🍁 Happy Autumn',fx:['🍁','🍂'],motion:'fall'},
+ 10:{icon:'🎃',greet:'👻 Happy Halloween',fx:['🎃','👻','🦇'],motion:'drift'},
+ 11:{icon:'🦃',greet:'🍂 Happy Thanksgiving',fx:['🍂','🦃','🌾'],motion:'fall'},
+ 12:{icon:'🎄',greet:'🎄 Merry Christmas & Happy New Year',fx:['❄️','🎄','🎁','⛄'],motion:'fall'},
+};
+const TH=MONTH_THEMES[new Date().getMonth()+1];
+function renderFx(){const box=document.getElementById("fx");if(!box)return;box.innerHTML="";if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const n=innerWidth<600?12:18;for(let i=0;i<n;i++){const el=document.createElement("span");el.className="fx fx-"+TH.motion;el.textContent=TH.fx[i%TH.fx.length];const d=9+Math.random()*9;el.style.cssText=(TH.motion==="drift"?("left:0;top:"+(Math.random()*80)+"%;"):("left:"+(Math.random()*100)+"%;"))+"font-size:"+(14+Math.random()*14)+"px;animation-duration:"+d+"s;animation-delay:"+(-Math.random()*d)+"s;opacity:"+(.4+Math.random()*.4);box.appendChild(el);}}
+function applyTheme(){const g=document.querySelector("[data-greet]");if(g){g.textContent=TH.greet;g.classList.remove("hidden");}document.querySelectorAll("[data-festicon]").forEach(e=>e.textContent=TH.icon);const m=document.querySelector("meta[name=theme-color]");if(m)m.content="#1D428A";renderFx();}
+let _fxt;addEventListener("resize",()=>{clearTimeout(_fxt);_fxt=setTimeout(renderFx,250);});
+function showStart(){
+  mount('#tpl-start');
+  applyTheme();
+  const best=LS.get('best',0);
+  $('#bestLine').textContent=best?'คะแนนสูงสุดของคุณ: ⭐ '+best:'';
+  $('#startBtn').onclick=startGame;
+}
+
+/* =================================================================
+   TSS QUIZ — backend (Firebase or local), auth, home, leaderboard, battle
+================================================================= */
+let ME=null;
+
+/* ---- date / fiscal helpers ---- */
+function weekStart(ts){const d=new Date(ts);const day=(d.getDay()+6)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-day);return d.getTime();}
+function rangeLabelWeek(){const s=new Date(weekStart(Date.now())),e=new Date(weekStart(Date.now())+6*864e5);const f=d=>d.getDate()+'/'+(d.getMonth()+1);return f(s)+' – '+f(e);}
+function fiscalQuarter(ts){const d=new Date(ts),y=d.getFullYear(),m=d.getMonth();const fs=APP_CONFIG.fiscalStartMonth-1;const fy=(m>=fs)?y:y-1;const qi=Math.floor(((m-fs+12)%12)/3);const sm=(fs+qi*3)%12;const sy=fy+(sm>=fs?0:1);const start=new Date(sy,sm,1).getTime();const be=(fy+1)+543;return{start,qi,label:'ไตรมาส '+(qi+1)+' · ปีงบประมาณ '+be};}
+
+/* ---- seeded RNG for fair battles ---- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function seededPick(n,k,seed){const r=mulberry32(seed>>>0);const arr=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr.slice(0,k);}
+
+/* ---- backend ---- */
+function agg(list){const m=new Map();for(const a of list){const e=m.get(a.empId)||{empId:a.empId,name:a.name,points:0,plays:0};e.points+=a.points||0;e.plays++;if(a.name)e.name=a.name;m.set(a.empId,e);}return[...m.values()].sort((x,y)=>y.points-x.points);}
+const LocalBackend={
+  async init(){},
+  async saveAttempt(a){const l=LS.get('att',[]);l.push(a);LS.set('att',l);},
+  async leaderboard(since){return agg(LS.get('att',[]).filter(a=>a.ts>=since));},
+  async createChallenge(c){const l=LS.get('chl',[]);c.id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);l.push(c);LS.set('chl',l);return c.id;},
+  async listChallenges(id){return LS.get('chl',[]).filter(c=>c.fromId===id||c.toId===id);},
+  async updateChallenge(id,patch){const l=LS.get('chl',[]);const c=l.find(x=>x.id===id);if(c)Object.assign(c,patch);LS.set('chl',l);},
+};
+let fdb=null;
+const FireBackend={
+  async init(){if(!firebase.apps.length)firebase.initializeApp(APP_CONFIG.firebase);fdb=firebase.firestore();},
+  async saveAttempt(a){await fdb.collection('tss_attempts').add(a);},
+  async leaderboard(since){const s=await fdb.collection('tss_attempts').where('ts','>=',since).get();return agg(s.docs.map(d=>d.data()));},
+  async createChallenge(c){const ref=await fdb.collection('tss_challenges').add(c);return ref.id;},
+  async listChallenges(id){const a=await fdb.collection('tss_challenges').where('fromId','==',id).get();const b=await fdb.collection('tss_challenges').where('toId','==',id).get();const m={};a.docs.concat(b.docs).forEach(d=>m[d.id]={id:d.id,...d.data()});return Object.values(m);},
+  async updateChallenge(id,patch){await fdb.collection('tss_challenges').doc(id).update(patch);},
+};
+const FB_READY=!!(APP_CONFIG.firebase&&APP_CONFIG.firebase.projectId&&window.firebase);
+const DB=FB_READY?FireBackend:LocalBackend;
+
+/* ---- bag card (shared with the game look) ---- */
+const _BODY="M150 68 C118 64 92 68 80 92 C68 112 86 128 62 152 C48 176 54 216 52 252 C50 290 68 322 98 338 C128 352 172 352 202 338 C232 322 250 290 248 252 C246 216 252 176 238 152 C214 128 232 112 220 92 C208 68 182 64 150 68 Z";
+const _CONTENTS="M58 300 Q80 288 98 299 Q116 286 134 299 Q150 287 170 299 Q188 286 206 299 Q224 288 242 301 L242 332 Q210 350 150 350 Q90 350 58 332 Z";
+const _KNOT="M132 76 C134 60 136 52 132 44 C126 40 128 30 138 33 C135 24 150 22 149 31 C153 23 167 27 159 35 C169 34 169 46 160 45 C164 54 166 62 168 76 C158 70 142 70 132 76 Z";
+const _FOLDS="M146 80 C110 150 100 244 104 322 M152 80 C150 160 150 254 150 334 M156 80 C196 150 204 244 200 322 M74 152 C68 214 72 276 90 318 M226 152 C232 214 228 276 210 318";
+const _CRUMPLE="M94 314 q10 -8 20 0 M140 318 q12 -8 24 0 M188 314 q10 -8 20 0";
+const _TWIST="M140 52 l16 6 M139 61 l18 5";
+function BAG_SVG(){return '<svg viewBox="0 0 300 372" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="bagclip"><path d="'+_BODY+'"/></clipPath></defs><g clip-path="url(#bagclip)"><path d="'+_BODY+'" fill="rgba(255,255,255,.72)"/><path d="'+_CONTENTS+'" fill="#edf0fb"/><path d="'+_CRUMPLE+'" fill="none" stroke="#cfd6ef" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="104" cy="150" rx="36" ry="68" fill="#ffffff" opacity=".33" transform="rotate(-12 104 150)"/><path d="'+_FOLDS+'" fill="none" stroke="#c6cdec" stroke-width="2.6" stroke-linecap="round" opacity=".85"/></g><path d="'+_BODY+'" fill="none" stroke="#9aa3c7" stroke-width="3" stroke-linejoin="round"/><path d="'+_KNOT+'" fill="#ffffff" stroke="#9aa3c7" stroke-width="3" stroke-linejoin="round"/><path d="'+_TWIST+'" fill="none" stroke="#c6cdec" stroke-width="2.2" stroke-linecap="round"/></svg>';}
+function bagCardEl(c){const el=document.createElement('div');el.className='pcard bag pop';el.innerHTML='<span class="bagart">'+BAG_SVG()+'</span><div class="bag-in"><div class="ill-wrap">'+(ICONS[c.img]||'')+'</div><span class="ptext">'+esc(c.t)+'</span></div>';return el;}
+
+/* ---- battle round (seeded Do/Don't sprint) ---- */
+function battlePlay(cards){return new Promise(resolve=>{
+  mount('#tpl-game');
+  let idx=0,score=0,correct=0,streak=0;
+  $('#roundNum').textContent='⚔️ Battle';$('#qtitle').textContent='ท้าดวล';
+  $('#qinstr').textContent='ลากให้ถูก — ✅ ปฏิบัติถูกต้อง หรือ ⛔ ผิดระเบียบ';$('#score').textContent=0;
+  $('#quit').onclick=()=>{if(confirm('ออกจากการดวล? รอบนี้จะไม่ถูกบันทึก'))resolve(null);};
+  $('#stage').innerHTML='<div class="sort2"><div class="bins2"><div class="bin bin-bad" data-bin="bad">⛔ ผิดระเบียบ</div><div class="bin bin-ok" data-bin="ok">✅ ปฏิบัติถูกต้อง</div></div><div class="deck" id="deck"></div><div class="hint">👆 ลากการ์ดไปซ้ายหรือขวา</div></div>';
+  const deck=$('#deck');
+  function show(){
+    $('#pbar').style.width=Math.round(idx/cards.length*100)+'%';
+    if(idx>=cards.length){resolve({score,correct});return;}
+    let st=deck.querySelector('.deckstack');if(!st){st=document.createElement('div');st.className='deckstack';deck.insertBefore(st,deck.firstChild);}
+    const rem=Math.min(4,cards.length-idx-1);st.innerHTML='';for(let i=rem;i>=1;i--){const g=document.createElement('div');g.className='ghostbag g'+i;g.innerHTML=GHOST_SVG;st.appendChild(g);}
+    const c=cards[idx];const el=bagCardEl(c);deck.appendChild(el);const served=performance.now();
+    ['bad','ok'].forEach(id=>document.querySelector('[data-bin="'+id+'"]').classList.remove('hot','good','nope'));
+    makeDrag(el,{
+      onStart(el,off){liftTo(el,{clientX:off.sx,clientY:off.sy},off);},
+      onMove(el,ev,off){el.style.left=(ev.clientX-off.x)+'px';el.style.top=(ev.clientY-off.y)+'px';const t=dropTargetAt(ev.clientX,ev.clientY,'[data-bin]');['bad','ok'].forEach(id=>{const be=document.querySelector('[data-bin="'+id+'"]');be.classList.toggle('hot',be===t);});},
+      onDrop(el,ev,off,moved){const t=dropTargetAt(ev.clientX,ev.clientY,'[data-bin]');['bad','ok'].forEach(id=>document.querySelector('[data-bin="'+id+'"]').classList.remove('hot'));el.classList.remove('dragging');el.removeAttribute('style');if(!moved||!t)return;el.dataset.locked=1;const ok=t.dataset.bin===c.a;const sec=Math.min(12,(performance.now()-served)/1000);if(ok){correct++;streak++;score+=100+Math.round(40*Math.max(0,1-sec/8))+(streak>=3?30:0);flashBin(t,true);vibe(20);}else{streak=0;flashBin(t,false);vibe([50,40,50]);}$('#score').textContent=score;el.remove();idx++;show();}
+    });
+  }
+  show();
+});}
+
+/* ---- screens ---- */
+function screen(html){const a=$('#app');a.innerHTML=html;applyTheme();}
+
+async function boot(){
+  try{await DB.init();}catch(e){console.warn('backend init',e);}
+  ME=LS.get('me',null);
+  if(ME&&APP_CONFIG.idPattern.test(ME.empId))showHome();else showLogin();
+}
+
+function showLogin(err){
+  screen(`<section class="scr" style="justify-content:center">
+    <span class="badge" style="align-self:center">AOTGA · TSS Quiz</span>
+    <div class="hero-emoji" style="text-align:center"><span data-festicon></span> 🧹</div>
+    <h1 class="scr-h1">เข้าสู่ระบบ</h1>
+    <div class="greet hidden" data-greet style="align-self:center"></div>
+    <p class="muted2" style="text-align:center">กรอกรหัสพนักงานเพื่อเริ่มเล่นและสะสมคะแนน</p>
+    <div id="le"></div>
+    <label class="fld"><span>รหัสพนักงาน</span><input id="inId" inputmode="numeric" autocomplete="off" placeholder="เช่น 2601234"></label>
+    <label class="fld"><span>ชื่อ-นามสกุล</span><input id="inName" autocomplete="off" placeholder="ชื่อจริง นามสกุล"></label>
+    <button class="btn btn-primary btn-block" id="go">เข้าสู่ระบบ</button>
+    <p class="owner" style="text-align:center">โดย HR Compliance &amp; Employee Relations</p>
+  </section>`);
+  if(err){$('#le').innerHTML='<div class="alert">'+esc(err)+'</div>';}
+  const idEl=$('#inId');idEl.addEventListener('input',()=>{const v=idEl.value.replace(/\D/g,'').slice(0,8);if(v!==idEl.value)idEl.value=v;});
+  $('#go').onclick=()=>{const id=$('#inId').value.trim(),nm=$('#inName').value.trim();
+    if(!APP_CONFIG.idPattern.test(id))return showLogin('รหัสพนักงานต้องเป็นตัวเลข 4–8 หลัก');
+    if(nm.length<2)return showLogin('กรุณากรอกชื่อ-นามสกุล');
+    ME={empId:id,name:nm};LS.set('me',ME);showHome();};
+}
+
+async function showHome(){
+  screen(`<section class="scr">
+    <div class="hrow"><div><div class="hi">สวัสดี 👋</div><div class="hname" id="hn"></div></div><button class="btn-x" id="out">ออก</button></div>
+    <div class="greet hidden" data-greet></div>
+    ${FB_READY?'':'<div class="testbanner">⚙️ โหมดทดสอบ — ยังไม่ได้ตั้งค่า Firebase คะแนนจะเก็บเฉพาะเครื่องนี้ (ดูวิธีตั้งค่าใน README)</div>'}
+    <div class="wk-card"><div><div class="wk-l">คะแนนสะสมสัปดาห์นี้</div><div class="wk-v" id="wkpts">…</div></div><div class="wk-rank" id="wkrank"></div></div>
+    <div class="menu">
+      <button class="mbtn m-play" id="mPlay"><span class="me">▶️</span><div><b>เล่นเกม</b><small>3 รอบ ลากแยกให้ถูก สะสมคะแนน</small></div></button>
+      <button class="mbtn m-lb" id="mLb"><span class="me">🏆</span><div><b>Leaderboard</b><small>รายสัปดาห์ · รายไตรมาส (ปีงบ)</small></div></button>
+      <button class="mbtn m-bt" id="mBt"><span class="me">⚔️</span><div><b>Battle — ท้าดวล</b><small id="btsub">ท้าเพื่อนชิงคะแนนสะสม</small></div></button>
+    </div>
+    <p class="best" id="bestLine"></p>
+  </section>`);
+  $('#hn').textContent=ME.name+' · '+ME.empId;
+  $('#out').onclick=()=>{if(confirm('ออกจากระบบ?')){LS.del('me');ME=null;showLogin();}};
+  $('#mPlay').onclick=startGame;$('#mLb').onclick=()=>showLeaderboard('week');$('#mBt').onclick=showBattle;
+  const best=LS.get('best',0);$('#bestLine').textContent=best?'คะแนนสูงสุดต่อรอบ: ⭐ '+best:'';
+  try{const lb=await DB.leaderboard(weekStart(Date.now()));const i=lb.findIndex(x=>x.empId===ME.empId);$('#wkpts').textContent=(i>=0?lb[i].points:0)+' ⭐';$('#wkrank').textContent=i>=0?('#'+(i+1)+' ของสัปดาห์'):'ยังไม่มีคะแนน';}catch{$('#wkpts').textContent='0 ⭐';}
+  try{const ch=await DB.listChallenges(ME.empId);const p=ch.filter(c=>c.toId===ME.empId&&c.status==='pending').length;if(p)$('#btsub').innerHTML='⚠️ มี <b>'+p+'</b> คำท้ารอรับ!';}catch{}
+}
+
+async function saveQuizResult(){try{await DB.saveAttempt({empId:ME.empId,name:ME.name,points:SCORE,correct:CORRECT,total:TOTAL,mode:'quiz',ts:Date.now()});}catch(e){toast('บันทึกคะแนนไม่สำเร็จ');}}
+
+async function showLeaderboard(tab){
+  screen(`<section class="scr">
+    <div class="hrow"><button class="btn-x" id="bk">← กลับ</button><b>🏆 Leaderboard</b><span style="width:52px"></span></div>
+    <div class="seg2"><button data-t="week" class="${tab==='week'?'on':''}">รายสัปดาห์</button><button data-t="q" class="${tab==='q'?'on':''}">รายไตรมาส</button></div>
+    <div class="lb-range" id="range"></div>
+    <ol class="lbx" id="lbx"><li class="empty">กำลังโหลด…</li></ol>
+  </section>`);
+  $('#bk').onclick=showHome;
+  document.querySelectorAll('.seg2 button').forEach(b=>b.onclick=()=>showLeaderboard(b.dataset.t));
+  const since=tab==='week'?weekStart(Date.now()):fiscalQuarter(Date.now()).start;
+  $('#range').textContent=tab==='week'?('สัปดาห์นี้ · '+rangeLabelWeek()):fiscalQuarter(Date.now()).label;
+  let lb=[];try{lb=await DB.leaderboard(since);}catch(e){}
+  $('#lbx').innerHTML=lb.length?lb.slice(0,30).map((x,i)=>`<li class="${x.empId===ME.empId?'me':''}"><span class="rk ${i<3?'rk'+(i+1):''}">${i+1}</span><span class="nm">${esc(x.name)}<small>${esc(x.empId)}</small></span><span class="pt">${x.points}</span></li>`).join(''):'<li class="empty">ยังไม่มีคะแนนในช่วงนี้ — เป็นคนแรกเลย!</li>';
+}
+
+async function showBattle(){
+  screen(`<section class="scr">
+    <div class="hrow"><button class="btn-x" id="bk">← กลับ</button><b>⚔️ Battle ท้าดวล</b><span style="width:52px"></span></div>
+    <div class="card2"><b>ท้าดวลเพื่อน</b><p class="muted2">กรอกรหัสพนักงานคู่แข่ง แล้วเล่นรอบของคุณ คู่แข่งจะได้รับคำท้าให้เล่น "ชุดข้อเดียวกัน" ใครคะแนนมากกว่าชนะ รับโบนัสคะแนนสะสม</p>
+      <div class="fld-row" style="margin-top:10px"><input id="opp" inputmode="numeric" placeholder="รหัสพนักงานคู่แข่ง"><button class="btn btn-primary" id="chal">ท้า!</button></div></div>
+    <h3 class="sec">📥 คำท้าที่รอรับ</h3><div id="inbox"><div class="empty2">กำลังโหลด…</div></div>
+    <h3 class="sec">📜 ประวัติการดวล</h3><div id="hist"></div>
+  </section>`);
+  $('#bk').onclick=showHome;
+  const oppEl=$('#opp');oppEl.addEventListener('input',()=>{const v=oppEl.value.replace(/\D/g,'').slice(0,8);if(v!==oppEl.value)oppEl.value=v;});
+  $('#chal').onclick=async()=>{const to=$('#opp').value.trim();
+    if(!APP_CONFIG.idPattern.test(to))return toast('รหัสพนักงานคู่แข่งไม่ถูกต้อง');
+    if(to===ME.empId)return toast('ท้าตัวเองไม่ได้นะ 😄');
+    const seed=((Date.now()>>>0)^(parseInt(to)||0))>>>0;const pool=ROUNDS[0].cards;const ids=seededPick(pool.length,Math.min(APP_CONFIG.battleQuestions,pool.length),seed);
+    const res=await battlePlay(ids.map(i=>pool[i]));if(!res)return showBattle();
+    try{await DB.createChallenge({fromId:ME.empId,fromName:ME.name,toId:to,seed,cardIds:ids,fromScore:res.score,fromCorrect:res.correct,status:'pending',week:weekStart(Date.now()),ts:Date.now()});}catch(e){return toast('ส่งคำท้าไม่สำเร็จ: '+e.message);}
+    battleResult('sent',res,null,to);
+  };
+  await renderChallenges();
+}
+
+async function renderChallenges(){
+  let ch=[];try{ch=await DB.listChallenges(ME.empId);}catch{}
+  const inbox=ch.filter(c=>c.toId===ME.empId&&c.status==='pending');
+  const hist=ch.filter(c=>c.status==='done').sort((a,b)=>b.ts-a.ts).slice(0,12);
+  $('#inbox').innerHTML=inbox.length?inbox.map(c=>`<div class="chal"><div><b>${esc(c.fromName)}</b> <small>${esc(c.fromId)}</small><div class="muted2">ทำคะแนนไว้ ${c.fromScore} ⭐</div></div><button class="btn btn-primary btn-sm" data-acc="${c.id}">รับคำท้า</button></div>`).join(''):'<div class="empty2">ยังไม่มีคำท้า</div>';
+  $('#hist').innerHTML=hist.length?hist.map(c=>{const iFrom=c.fromId===ME.empId;const my=iFrom?c.fromScore:c.toScore,op=iFrom?c.toScore:c.fromScore;const won=c.winner===ME.empId,draw=c.winner==='draw';const on=iFrom?(c.toName||c.toId):c.fromName;return `<div class="chal"><div><b>vs ${esc(on)}</b><div class="muted2">คุณ ${my} · คู่แข่ง ${op}</div></div><span class="pill2 ${draw?'d':won?'w':'l'}">${draw?'เสมอ':won?'ชนะ 🎉':'แพ้'}</span></div>`;}).join(''):'<div class="empty2">ยังไม่มีประวัติการดวล</div>';
+  document.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>acceptChallenge(ch.find(c=>c.id===b.dataset.acc)));
+}
+
+async function acceptChallenge(c){
+  const pool=ROUNDS[0].cards;const res=await battlePlay(c.cardIds.map(i=>pool[i]));if(!res)return showBattle();
+  const winner=res.score>c.fromScore?ME.empId:(res.score<c.fromScore?c.fromId:'draw');
+  const now=Date.now();
+  try{
+    await DB.updateChallenge(c.id,{toName:ME.name,toScore:res.score,toCorrect:res.correct,status:'done',winner});
+    const B=APP_CONFIG;
+    if(winner==='draw'){await DB.saveAttempt({empId:ME.empId,name:ME.name,points:B.battleDrawBonus,correct:0,total:0,mode:'battle',ts:now});await DB.saveAttempt({empId:c.fromId,name:c.fromName,points:B.battleDrawBonus,correct:0,total:0,mode:'battle',ts:now});}
+    else{const w=winner===ME.empId?{id:ME.empId,n:ME.name}:{id:c.fromId,n:c.fromName};const l=winner===ME.empId?{id:c.fromId,n:c.fromName}:{id:ME.empId,n:ME.name};await DB.saveAttempt({empId:w.id,name:w.n,points:B.battleWinBonus,correct:0,total:0,mode:'battle',ts:now});await DB.saveAttempt({empId:l.id,name:l.n,points:B.battleLoseBonus,correct:0,total:0,mode:'battle',ts:now});}
+  }catch(e){return toast('บันทึกผลไม่สำเร็จ: '+e.message);}
+  battleResult(winner===ME.empId?'win':winner==='draw'?'draw':'lose',res,c.fromScore,c.fromName);
+}
+
+function battleResult(kind,res,oppScore,oppName){
+  const m={sent:['📨','ส่งคำท้าแล้ว!','รอคู่แข่งมารับคำท้าและเล่นชุดเดียวกัน'],win:['🏆','คุณชนะ! 🎉','+'+APP_CONFIG.battleWinBonus+' คะแนนสะสมสัปดาห์'],lose:['💪','แพ้ไปนิดเดียว','+'+APP_CONFIG.battleLoseBonus+' คะแนนสะสมสัปดาห์'],draw:['🤝','เสมอ!','+'+APP_CONFIG.battleDrawBonus+' คะแนนสะสมสัปดาห์']}[kind];
+  screen(`<section class="scr result" style="justify-content:center;text-align:center;gap:14px">
+    <div class="big" style="font-size:3.2rem">${m[0]}</div><h2 style="font-size:1.6rem">${m[1]}</h2><p class="muted2">${m[2]}</p>
+    <div class="rstat"><div><b>${res.score}</b><small>คะแนนคุณ</small></div>${oppScore!=null?`<div><b>${oppScore}</b><small>${esc(oppName||'คู่แข่ง')}</small></div>`:''}<div><b>${res.correct}</b><small>ตอบถูก</small></div></div>
+    <button class="btn btn-primary btn-block" id="b1">ไปหน้า Battle</button><button class="btn btn-light btn-block" id="b2">กลับหน้าหลัก</button>
+  </section>`);
+  $('#b1').onclick=showBattle;$('#b2').onclick=showHome;
+  if(kind==='win'||kind==='draw')burst();
+}
+
+boot();
+
+</script>
+
+<!-- round-specific styles -->
+<style>
+.pcard{background:#fff;border-radius:var(--radius);padding:20px;flex:none;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;box-shadow:var(--shadow);border:2px solid var(--line);cursor:grab;user-select:none}
+.pcard .ill-wrap{flex:none;line-height:0}
+.pcard svg{width:104px;height:104px;display:block}
+.ptext{font-size:1.1rem;font-weight:700;line-height:1.4}
+.cat .pcard svg{width:88px;height:88px}
+.cat .ptext{font-size:1.02rem}
+/* cartoon line-art of the reference bag shape; answer sits inside */
+.pcard.bag{position:relative;z-index:1;aspect-ratio:300/372;height:clamp(300px,52vh,424px);width:auto;max-width:100%;align-self:center;margin-top:10px;background:none;border:0;box-shadow:none;display:flex;align-items:center;justify-content:center;overflow:visible}
+.pcard.bag .bagart{position:absolute;inset:0;z-index:1;display:block;filter:drop-shadow(0 14px 20px rgba(30,27,75,.2))}
+.pcard.bag .bagart svg{width:100%;height:100%;display:block}
+.pcard.bag .bag-in{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;width:58%;text-align:center;margin-top:12%}
+.pcard.bag .ptext{overflow-wrap:anywhere;line-break:loose}
+.pcard.bag .ill-wrap svg{width:58px;height:58px}
+.pcard.bag .ptext{color:#2a2d58;font-size:1.12rem;font-weight:700;line-height:1.36}
+.cat .pcard.bag{height:clamp(252px,38vh,340px)}
+.cat .pcard.bag .ill-wrap svg{width:50px;height:50px}
+.cat .pcard.bag .ptext{font-size:.98rem}
+.deck{flex:1;display:flex;flex-direction:column;align-items:stretch;justify-content:center;position:relative;min-height:200px}
+.deckstack{position:absolute;inset:0;z-index:0;pointer-events:none}
+.ghostbag{position:absolute;left:50%;top:50%;aspect-ratio:300/372;height:clamp(300px,52vh,424px);filter:drop-shadow(0 8px 10px rgba(28,43,69,.12))}
+.ghostbag svg{width:100%;height:100%;display:block}
+.g1{transform:translate(-55%,-55%) scale(.9) rotate(-6deg);opacity:.42}
+.g2{transform:translate(-45%,-60%) scale(.82) rotate(6deg);opacity:.28}
+.g3{transform:translate(-56%,-64%) scale(.75) rotate(-3deg);opacity:.17}
+.g4{transform:translate(-46%,-67%) scale(.69) rotate(3deg);opacity:.1}
+.cat .ghostbag{height:clamp(252px,38vh,340px)}
+.hint{text-align:center;color:var(--muted);font-size:.86rem;padding:10px 0}
+/* sort2 */
+.sort2{flex:1;display:flex;flex-direction:column}
+.bins2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+.bin{border-radius:20px;padding:40px 14px;min-height:130px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;border:3px dashed #cfd3f0;transition:transform .12s,background .12s,border-color .12s;font-size:1.3rem;box-shadow:0 4px 0 rgba(30,27,75,.06)}
+.bin-bad{background:#fbe1e2;color:#d2383d;border-color:#e88b8d}.bin-ok{background:#daf0f0;color:#1f9a9c;border-color:#8fd6d7}
+.bin.hot{transform:scale(1.05);border-color:currentColor}
+.bin.good{background:var(--ok);color:#fff}.bin.nope{background:var(--bad);color:#fff}
+/* category */
+.cat{flex:1;display:flex;flex-direction:column}
+.bins4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.binc{background:#fff;color:var(--brand);min-height:88px;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:700;border-radius:16px;border:2.5px solid #bcd0e6;box-shadow:0 4px 0 rgba(28,43,69,.06)}
+.binc.hot{transform:scale(1.04);border-color:var(--brand);background:#eef0ff}
+.binc.good{background:var(--ok);color:#fff}.binc.nope{background:var(--bad);color:#fff}
+/* match */
+.match{flex:1;display:grid;grid-template-columns:1fr 1.15fr;gap:12px;align-items:start}
+.mcol{display:flex;flex-direction:column;gap:10px}
+.chip{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-radius:14px;padding:11px 12px;font-weight:600;font-size:.9rem;line-height:1.35;box-shadow:0 8px 18px -8px rgba(67,56,202,.6);cursor:grab;user-select:none;display:flex;align-items:center;gap:9px;text-align:left}
+.chip .cic{flex:none;line-height:0}
+.chip svg{width:40px;height:40px;display:block}
+.chip.matched svg{width:30px;height:30px}
+.ctext{min-width:0}
+.chip.matched{background:#fff;color:var(--ok);box-shadow:none;border:1px solid var(--okbg);font-size:.82rem;padding:8px;margin-bottom:6px}
+.slot{background:#fff;border:2px dashed var(--line);border-radius:14px;padding:14px;min-height:72px;display:flex;flex-direction:column;justify-content:center;font-size:.9rem;line-height:1.4;color:var(--ink)}
+.slot .slabel{font-weight:600}
+.slot.hot{border-color:var(--brand);background:#f3f4ff}
+.slot.good{border-style:solid;border-color:var(--ok);background:var(--okbg)}
+.slot.nope{border-color:var(--bad);background:var(--badbg)}
+/* order */
+.order{display:flex;flex-direction:column;gap:10px}
+.orow{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:14px;box-shadow:0 3px 0 var(--line);border:2px solid transparent;cursor:grab;user-select:none}
+.orow .onum{width:28px;height:28px;border-radius:9px;background:#eef0ff;color:var(--brand);display:grid;place-items:center;font-weight:700;flex:none}
+.orow .oic{flex:none;line-height:0}
+.orow .oic svg{width:42px;height:42px;display:block}
+.orow .otext{flex:1;font-weight:600;line-height:1.4;font-size:.95rem}
+.orow .ohandle{color:#c3c6e0;font-size:1.3rem;flex:none}
+.orow.lifted{opacity:.95}
+.orow.ghost{background:#e4e7ff;box-shadow:none;border:2px dashed #c3c6e0}
+.orow.good{border-color:var(--ok);background:var(--okbg)}
+.orow.nope{border-color:var(--bad);background:var(--badbg)}
+</style>
+</body>
+</html>
