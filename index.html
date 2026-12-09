@@ -146,6 +146,7 @@ const APP_CONFIG = {
     appId: "1:309943302359:web:2803f776022d8c385d5892",
     measurementId: "G-ND3FLC27MF"
   },
+  sheetsUrl: "",          // ⭐ วาง URL ของ Google Apps Script Web App (ลงท้าย /exec) ที่นี่
   fiscalStartMonth: 10,   // AOTGA ปีงบประมาณเริ่มเดือนตุลาคม
   battleQuestions: 6,     // จำนวนข้อในการท้าดวล
   battleWinBonus: 150, battleLoseBonus: 50, battleDrawBonus: 80,
@@ -506,8 +507,20 @@ const FireBackend={
   async listChallenges(id){const a=await fdb.collection('tss_challenges').where('fromId','==',id).get();const b=await fdb.collection('tss_challenges').where('toId','==',id).get();const m={};a.docs.concat(b.docs).forEach(d=>m[d.id]={id:d.id,...d.data()});return Object.values(m);},
   async updateChallenge(id,patch){await fdb.collection('tss_challenges').doc(id).update(patch);},
 };
+function qs(o){return Object.keys(o).map(k=>encodeURIComponent(k)+'='+encodeURIComponent(o[k]==null?'':o[k])).join('&');}
+async function apiGet(params){const r=await fetch(APP_CONFIG.sheetsUrl+'?'+qs(params)+'&_='+Date.now(),{redirect:'follow'});if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();if(d&&d.error)throw new Error(d.error);return d;}
+const SheetsBackend={
+  async init(){},
+  async saveAttempt(a){await apiGet({action:'save',...a});},
+  async leaderboard(since){return await apiGet({action:'leaderboard',since});},
+  async createChallenge(c){const d=await apiGet({action:'chCreate',...c,cardIds:JSON.stringify(c.cardIds||[])});return d.id;},
+  async listChallenges(id){return await apiGet({action:'chList',empId:id});},
+  async updateChallenge(id,patch){await apiGet({action:'chUpdate',id,...patch});},
+};
+const SHEETS_READY=!!(APP_CONFIG.sheetsUrl&&/^https:\/\/script\.google\.com\//.test(APP_CONFIG.sheetsUrl));
 const FB_READY=!!(APP_CONFIG.firebase&&APP_CONFIG.firebase.projectId&&window.firebase);
-const DB=FB_READY?FireBackend:LocalBackend;
+const BACKEND_READY=SHEETS_READY||FB_READY;
+const DB=SHEETS_READY?SheetsBackend:(FB_READY?FireBackend:LocalBackend);
 
 /* ---- bag card (shared with the game look) ---- */
 const _BODY="M150 68 C118 64 92 68 80 92 C68 112 86 128 62 152 C48 176 54 216 52 252 C50 290 68 322 98 338 C128 352 172 352 202 338 C232 322 250 290 248 252 C246 216 252 176 238 152 C214 128 232 112 220 92 C208 68 182 64 150 68 Z";
@@ -578,7 +591,7 @@ async function showHome(){
   screen(`<section class="scr">
     <div class="hrow"><div><div class="hi">สวัสดี 👋</div><div class="hname" id="hn"></div></div><button class="btn-x" id="out">ออก</button></div>
     <div class="greet hidden" data-greet></div>
-    ${FB_READY?'':'<div class="testbanner">⚙️ โหมดทดสอบ — ยังไม่ได้ตั้งค่า Firebase คะแนนจะเก็บเฉพาะเครื่องนี้ (ดูวิธีตั้งค่าใน README)</div>'}
+    ${BACKEND_READY?'':'<div class="testbanner">⚙️ โหมดทดสอบ — ยังไม่ได้ตั้งค่า backend คะแนนจะเก็บเฉพาะเครื่องนี้ (ดูวิธีตั้งค่าใน README)</div>'}
     <div class="wk-card"><div><div class="wk-l">คะแนนสะสมสัปดาห์นี้</div><div class="wk-v" id="wkpts">…</div></div><div class="wk-rank" id="wkrank"></div></div>
     <div id="fberr"></div>
     <div class="menu">
@@ -592,7 +605,7 @@ async function showHome(){
   $('#out').onclick=()=>{if(confirm('ออกจากระบบ?')){LS.del('me');ME=null;showLogin();}};
   $('#mPlay').onclick=startGame;$('#mLb').onclick=()=>showLeaderboard('week');$('#mBt').onclick=showBattle;
   const best=LS.get('best',0);$('#bestLine').textContent=best?'คะแนนสูงสุดต่อรอบ: ⭐ '+best:'';
-  try{const lb=await DB.leaderboard(weekStart(Date.now()));const i=lb.findIndex(x=>x.empId===ME.empId);$('#wkpts').textContent=(i>=0?lb[i].points:0)+' ⭐';$('#wkrank').textContent=i>=0?('#'+(i+1)+' ของสัปดาห์'):'ยังไม่มีคะแนน';}catch(e){$('#wkpts').textContent='0 ⭐';const m=(e&&(e.code||e.message))||String(e);$('#fberr').innerHTML='<div class="alert">⚠️ เชื่อมต่อฐานข้อมูลไม่สำเร็จ: '+esc(m)+'<br><small>ให้สร้าง Firestore Database และ Publish กฎความปลอดภัยก่อน</small></div>';}
+  try{const lb=await DB.leaderboard(weekStart(Date.now()));const i=lb.findIndex(x=>x.empId===ME.empId);$('#wkpts').textContent=(i>=0?lb[i].points:0)+' ⭐';$('#wkrank').textContent=i>=0?('#'+(i+1)+' ของสัปดาห์'):'ยังไม่มีคะแนน';}catch(e){$('#wkpts').textContent='0 ⭐';const m=(e&&(e.code||e.message))||String(e);$('#fberr').innerHTML='<div class="alert">⚠️ เชื่อมต่อฐานข้อมูลไม่สำเร็จ: '+esc(m)+'<br><small>ตรวจการตั้งค่า backend (Google Sheets URL) ใน index.html</small></div>';}
   try{const ch=await DB.listChallenges(ME.empId);const p=ch.filter(c=>c.toId===ME.empId&&c.status==='pending').length;if(p)$('#btsub').innerHTML='⚠️ มี <b>'+p+'</b> คำท้ารอรับ!';}catch{}
 }
 

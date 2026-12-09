@@ -10,37 +10,22 @@
 ดับเบิลคลิก `index.html` หรือเปิดผ่านเว็บ ระบบจะเข้า **โหมดทดสอบ** (คะแนนเก็บเฉพาะเครื่องนั้น ยังไม่รวมศูนย์)
 ใช้ตรวจหน้าตา/การเล่นได้เลย แต่ Leaderboard รวมและ Battle ข้ามเครื่องจะยังไม่ทำงานจนกว่าจะตั้งค่า Firebase
 
-## 2) ตั้งค่า Backend ด้วย Firebase (ฟรี ใช้เวลา ~10 นาที)
-ทำครั้งเดียว เพื่อให้คะแนนของพนักงานทุกคนรวมอยู่ที่เดียว และ Battle ข้ามเครื่องได้
-1. ไปที่ **console.firebase.google.com** → **Add project** ตั้งชื่อ เช่น `aotga-tss-quiz`
-2. เมนู **Build → Firestore Database → Create database** → เลือก **Start in test mode** (หรือ production แล้ววางกฎในข้อ 3) → เลือก region `asia-southeast1`
-3. เมนู **Project settings (⚙️) → General → Your apps → Web (</>)** → ตั้งชื่อ → คัดลอกค่า `firebaseConfig`
-4. เปิด `index.html` ด้วย Notepad แล้ววางค่าลงในส่วน `APP_CONFIG.firebase` ด้านบนไฟล์:
+## 2) ตั้งค่า Backend ด้วย Google Sheets + Apps Script (ฟรี ~10 นาที)
+เก็บคะแนนรวมของทุกคนไว้ใน Google Sheet ที่ HR เปิดดูได้ตรง ๆ
+1. สร้าง **Google Sheet ใหม่** (sheet.new) ตั้งชื่อ เช่น `TSS Quiz Data`
+2. เมนู **Extensions → Apps Script** → ลบโค้ดเดิมทั้งหมด → วางโค้ดจากไฟล์ **`apps-script.gs`** → กดบันทึก (💾)
+3. กด **Deploy → New deployment** → ไอคอนเฟือง เลือก **Web app**
+   - **Execute as:** Me
+   - **Who has access:** **Anyone**
+   - กด **Deploy** → อนุญาตสิทธิ์ (Authorize) → คัดลอก **Web app URL** (ลงท้ายด้วย `/exec`)
+4. เปิด `index.html` ด้วย Notepad → วาง URL ลงในช่อง `sheetsUrl` ด้านบนไฟล์:
 ```js
-firebase: {
-  apiKey: "....",
-  authDomain: "aotga-tss-quiz.firebaseapp.com",
-  projectId: "aotga-tss-quiz",
-  appId: "...."
-}
+sheetsUrl: "https://script.google.com/macros/s/XXXXXXXX/exec",
 ```
-บันทึกไฟล์ — เสร็จแล้ว! หน้าแรกจะไม่มีแถบ "โหมดทดสอบ" อีก
+บันทึก แล้วอัปโหลดขึ้น GitHub ใหม่ — เสร็จ! หน้าแรกจะไม่มีแถบ "โหมดทดสอบ" อีก
+ระบบจะสร้างแท็บ `attempts` และ `challenges` ในชีตให้อัตโนมัติเมื่อมีข้อมูลเข้ามา
 
-## 3) กฎความปลอดภัย Firestore (วางใน Firestore → Rules)
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /tss_attempts/{id}   { allow read: if true; allow create: if true; allow update, delete: if false; }
-    match /tss_challenges/{id} { allow read: if true; allow create, update: if true; allow delete: if false; }
-  }
-}
-```
-
-## 4) นำขึ้น GitHub Pages
-1. อัปโหลด `index.html` เข้า repo (เช่น `aotga-tss-quiz`)
-2. **Settings → Pages → Source: Deploy from a branch → main / (root) → Save**
-3. รอสักครู่ เปิดลิงก์ `https://<user>.github.io/<repo>/` บนมือถือ แล้วแจก QR ได้เลย
+> หมายเหตุ: เมื่อแก้โค้ด Apps Script ภายหลัง ต้อง **Deploy → Manage deployments → แก้ไข (ดินสอ) → Version: New version → Deploy** เพื่อให้ URL เดิมใช้โค้ดใหม่
 
 ---
 
