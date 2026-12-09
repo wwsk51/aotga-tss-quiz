@@ -99,7 +99,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .qinstr{font-size:1.12rem;font-weight:600;line-height:1.5;margin:4px 0 14px}
 .stage{flex:1;display:flex;flex-direction:column;min-height:0}
 .dragging{position:fixed!important;z-index:40;pointer-events:none;box-shadow:0 22px 44px -12px rgba(17,24,63,.5);cursor:grabbing}
-html.dragging-lock,html.dragging-lock body{touch-action:none!important;overscroll-behavior:none!important;overflow:hidden!important}
+html.dragging-lock,html.dragging-lock body{touch-action:none!important;overscroll-behavior:none!important}
 .pop{animation:pop .3s ease}@keyframes pop{from{transform:scale(.6);opacity:0}}
 .shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 .float-pts{position:fixed;z-index:55;font-weight:800;font-size:1.8rem;color:var(--ok);pointer-events:none;animation:fly 1s ease forwards}
@@ -295,12 +295,17 @@ function updateProgress(){
 function nextRound(){R++;STEP=0;renderRound();}
 
 /* ======= shared pointer drag ======= */
+let DRAGGING=false;
+/* Hard block page scroll while dragging — pointermove.preventDefault isn't
+   enough on iOS Safari; a non-passive touchmove blocker is the reliable way. */
+document.addEventListener('touchmove',e=>{if(DRAGGING&&e.cancelable)e.preventDefault();},{passive:false});
 function makeDrag(el,{onStart,onMove,onDrop}){
   el.style.touchAction='none';
   el.addEventListener('pointerdown',e=>{
     if(el.dataset.locked)return;
     if(e.button!=null&&e.button>0)return;
     e.preventDefault();
+    DRAGGING=true;
     const pid=e.pointerId;
     const r=el.getBoundingClientRect();
     const off={x:e.clientX-r.left,y:e.clientY-r.top,w:r.width,h:r.height,sx:e.clientX,sy:e.clientY};
@@ -310,7 +315,7 @@ function makeDrag(el,{onStart,onMove,onDrop}){
     onStart&&onStart(el,off);
     const mv=ev=>{if(ev.pointerId!==pid)return;if(ev.cancelable)ev.preventDefault();if(Math.abs(ev.clientX-off.sx)+Math.abs(ev.clientY-off.sy)>4)moved=true;onMove&&onMove(el,ev,off);};
     const up=ev=>{
-      if(ev.pointerId!==pid||done)return;done=true;
+      if(ev.pointerId!==pid||done)return;done=true;DRAGGING=false;
       window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
       document.documentElement.classList.remove('dragging-lock');
       try{el.releasePointerCapture(pid);}catch{}
