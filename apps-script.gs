@@ -59,5 +59,9 @@ function doGet(e){
     else out = {error:'unknown action'};
   } catch(err){ out = {error:String(err)}; }
   finally { try{ lock.releaseLock(); }catch(e2){} }
-  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+  const payload = JSON.stringify(out);
+  if(p.callback){
+    return ContentService.createTextOutput(p.callback + '(' + payload + ')').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(payload).setMimeType(ContentService.MimeType.JSON);
 }
