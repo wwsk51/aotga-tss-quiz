@@ -580,6 +580,7 @@ async function showHome(){
     <div class="greet hidden" data-greet></div>
     ${FB_READY?'':'<div class="testbanner">⚙️ โหมดทดสอบ — ยังไม่ได้ตั้งค่า Firebase คะแนนจะเก็บเฉพาะเครื่องนี้ (ดูวิธีตั้งค่าใน README)</div>'}
     <div class="wk-card"><div><div class="wk-l">คะแนนสะสมสัปดาห์นี้</div><div class="wk-v" id="wkpts">…</div></div><div class="wk-rank" id="wkrank"></div></div>
+    <div id="fberr"></div>
     <div class="menu">
       <button class="mbtn m-play" id="mPlay"><span class="me">▶️</span><div><b>เล่นเกม</b><small>3 รอบ ลากแยกให้ถูก สะสมคะแนน</small></div></button>
       <button class="mbtn m-lb" id="mLb"><span class="me">🏆</span><div><b>Leaderboard</b><small>รายสัปดาห์ · รายไตรมาส (ปีงบ)</small></div></button>
@@ -591,11 +592,11 @@ async function showHome(){
   $('#out').onclick=()=>{if(confirm('ออกจากระบบ?')){LS.del('me');ME=null;showLogin();}};
   $('#mPlay').onclick=startGame;$('#mLb').onclick=()=>showLeaderboard('week');$('#mBt').onclick=showBattle;
   const best=LS.get('best',0);$('#bestLine').textContent=best?'คะแนนสูงสุดต่อรอบ: ⭐ '+best:'';
-  try{const lb=await DB.leaderboard(weekStart(Date.now()));const i=lb.findIndex(x=>x.empId===ME.empId);$('#wkpts').textContent=(i>=0?lb[i].points:0)+' ⭐';$('#wkrank').textContent=i>=0?('#'+(i+1)+' ของสัปดาห์'):'ยังไม่มีคะแนน';}catch{$('#wkpts').textContent='0 ⭐';}
+  try{const lb=await DB.leaderboard(weekStart(Date.now()));const i=lb.findIndex(x=>x.empId===ME.empId);$('#wkpts').textContent=(i>=0?lb[i].points:0)+' ⭐';$('#wkrank').textContent=i>=0?('#'+(i+1)+' ของสัปดาห์'):'ยังไม่มีคะแนน';}catch(e){$('#wkpts').textContent='0 ⭐';const m=(e&&(e.code||e.message))||String(e);$('#fberr').innerHTML='<div class="alert">⚠️ เชื่อมต่อฐานข้อมูลไม่สำเร็จ: '+esc(m)+'<br><small>ให้สร้าง Firestore Database และ Publish กฎความปลอดภัยก่อน</small></div>';}
   try{const ch=await DB.listChallenges(ME.empId);const p=ch.filter(c=>c.toId===ME.empId&&c.status==='pending').length;if(p)$('#btsub').innerHTML='⚠️ มี <b>'+p+'</b> คำท้ารอรับ!';}catch{}
 }
 
-async function saveQuizResult(){try{await DB.saveAttempt({empId:ME.empId,name:ME.name,points:SCORE,correct:CORRECT,total:TOTAL,mode:'quiz',ts:Date.now()});}catch(e){toast('บันทึกคะแนนไม่สำเร็จ');}}
+async function saveQuizResult(){try{await DB.saveAttempt({empId:ME.empId,name:ME.name,points:SCORE,correct:CORRECT,total:TOTAL,mode:'quiz',ts:Date.now()});}catch(e){toast('บันทึกไม่สำเร็จ: '+((e&&(e.code||e.message))||e));}}
 
 async function showLeaderboard(tab){
   screen(`<section class="scr">
